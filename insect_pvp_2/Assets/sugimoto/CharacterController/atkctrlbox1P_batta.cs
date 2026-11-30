@@ -21,7 +21,7 @@ public class atkctrlbox1P_batta : MonoBehaviour
             getattackbox_Normal.SetActive(false);
             getattackbox_Strong.SetActive(true);
         }
-        else if (atkbox1P_batta.GetComponent<Player1PController_batta>().strong == false)
+        else if (atkbox1P_batta.GetComponent<Player1PController_batta>().strong == false && GetComponent<Player1PController_batta>().isStopped == false)
         {
             getattackbox_Normal.SetActive(true);
             getattackbox_Strong.SetActive(false);

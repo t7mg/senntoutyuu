@@ -15,7 +15,7 @@ public class Player2PController_hati : MonoBehaviour
     public float jump = 9.0f;   //ジャンプ力
     public LayerMask groundLayer;    //着地できるレイヤー
     bool goJump = false;        //ジャンプ開始フラグ
-    bool onGround = false;      //地面フラグ
+    public bool onGround = false;      //地面フラグ
     public float attack_powar = 5.0f;       //攻撃力
     //public float HP_2P = 100.0f;               //HP
     bool goattack_2P;                  //攻撃開始フラグ
@@ -28,6 +28,7 @@ public class Player2PController_hati : MonoBehaviour
     public float currentstrong_cooltime = 5.0f;
     public float stan_cooltime = 300.0f;
     public float current_stan_cooltime;
+    public bool Stomp = false;
 
     public GameObject getstan1P;
 
@@ -62,6 +63,17 @@ public class Player2PController_hati : MonoBehaviour
     public bool isInvincible = false;          // 無敵時間フラグ
     private bool hasLandedDuringKnockback = false; // ノックバック中の着地フラグ
 
+    [Header("ダイブ被弾時のノックバック設定")]
+    [SerializeField] private float diveKnockbackForceX = 5f;   // 横方向の吹き飛び力
+    [SerializeField] private float diveKnockbackForceY = 8f;   // 上方向の吹き飛び力
+    [SerializeField] private float diveStunDuration = 1.0f;    // 着地後の硬直時間
+
+    [Header("落下攻撃設定")]
+    public float diveSpeedX = 8.0f;            // 落下攻撃の横突進速度
+    public float diveSpeedY = 12.0f;           // 落下攻撃の縦急降下速度
+    public float diveRecoveryTime = 0.4f;      // 着地時の硬直時間（秒）
+    public bool isDiving = false;              // 落下攻撃中フラグ
+
     public float diveBounceForceX = 4.0f;      // 敵を踏んだあとに後ろに下がる強さ
     public float diveBounceForceY = 6.0f;      // 敵を踏んだあとに上に跳ね上がる強さ
 
@@ -71,6 +83,8 @@ public class Player2PController_hati : MonoBehaviour
     public int poisondamage = 5;
 
     private Coroutine dotCoroutine;
+
+    public attack_2P attack_stun;
 
     public attack_1P poison;
 
@@ -85,7 +99,6 @@ public class Player2PController_hati : MonoBehaviour
         currentSpeed = speed; // 初期速度は通常速度
         attack_cooltime = Max_attack_cooltime;
         currentstrong_cooltime = strong_cooltime;
-        getstan = GameObject.Find("kabutomusi_0");
         current_stan_cooltime = stan_cooltime;
 
     }
@@ -99,6 +112,8 @@ public class Player2PController_hati : MonoBehaviour
             return;
         }
 
+       
+
         // タイマー処理
         if (!hasGrown)
         {
@@ -109,11 +124,12 @@ public class Player2PController_hati : MonoBehaviour
             }
         }
 
-        if (getstan1P.GetComponent<PlayerController>().CanStun == true)
+        if (attack_2P.canstun)
         {
             isStopped = true;
-            getstan = false;
         }
+
+      
 
         if (attack_cooltime > 0)
         {
@@ -138,9 +154,8 @@ public class Player2PController_hati : MonoBehaviour
         }
         if (current_stan_cooltime < 0)
         {
-            Debug.Log("a");
+            
             isStopped = false;
-            getstan = true;
             current_stan_cooltime = stan_cooltime;
         }
 
@@ -156,6 +171,13 @@ public class Player2PController_hati : MonoBehaviour
                                         Vector2.down,       //発射方向
                                         0.0f,               //発射距離
                                         groundLayer);            //検出するレイヤー
+
+        // 落下攻撃中に着地した場合の検知
+        if (isDiving && onGround)
+        {
+            Debug.Log("ちゃくち");
+            StartCoroutine(DiveLandRoutine());
+        }
 
         if (isStopped)
         {
@@ -250,6 +272,16 @@ public class Player2PController_hati : MonoBehaviour
             return;
         }
 
+        // 落下攻撃中の物理移動処理
+        if (isDiving)
+        {
+            // 仕様に合わせる：localScale.xがマイナスなら右向き、プラスなら左向き
+            // localScale.xの符号を反転させることで、向いている方向に正しく突っ込みます
+            float direction = -Mathf.Sign(transform.localScale.x);
+            rbody.linearVelocity = new Vector2(direction * diveSpeedX, -diveSpeedY);
+            return;
+        }
+
         if (onGround || axisH != 0)  //地面の上or速度が0ではない
         {
             //速度を更新する
@@ -266,6 +298,22 @@ public class Player2PController_hati : MonoBehaviour
             rbody.AddForce(jumpPw, ForceMode2D.Impulse);    //瞬間的な力を加える
             goJump = false;                                 //ジャンプフラグを下す
         }
+    }
+
+    private IEnumerator DiveLandRoutine()
+    {
+        Debug.Log("1aaaa");
+        isDiving = false;
+        
+        // 着地した瞬間に速度を完全にゼロにして、跳ね返りを徹底防止
+        rbody.linearVelocity = Vector2.zero;
+        rbody.angularVelocity = 0f;
+        
+        // 硬直時間のカウント開始
+        yield return new WaitForSeconds(diveRecoveryTime);
+        
+        // 硬直終了、操作可能に戻す
+        isStopped = false;
     }
 
     //長押し、短押し設定
@@ -375,6 +423,14 @@ public class Player2PController_hati : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D collision)
     {
+        if (isStopped && ((1 << collision.gameObject.layer) & groundLayer) != 0)
+        {
+            rbody.linearVelocity = new Vector2(0f, rbody.linearVelocity.y);
+        }
+
+        PlayerController p1Script = this.gameObject.GetComponent<PlayerController>();
+
+        Player1PController_hati p1Script_poison = this.gameObject.GetComponent<Player1PController_hati>();
 
         if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && goattack_2P == true && normal == true)
         {
@@ -459,10 +515,37 @@ public class Player2PController_hati : MonoBehaviour
 
 
             }
+            // --- ノックバック処理は確率に関係なく毎回行う場合 ---
+            float directionX = collision.transform.position.x - transform.position.x;
+            float knockbackDirection = directionX > 0 ? 1f : -1f;
 
+            if (p1Script != null)
+
+                p1Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
+            if (p1Script_poison != null)
+
+                p1Script_poison.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
 
         }
-        
+        else if (Stomp == true)
+        {
+            if (collision.TryGetComponent<attack_1P>(out var ToDamage))
+            {
+                poison = collision.GetComponent<attack_1P>();
+
+                if (poison != null)
+                {
+                    poison.ApplyDoT(poisondamage, interval, poisontimer);
+                    Debug.Log("衝突:毒付与！");
+                }
+
+                Debug.Log("踏みつけ攻撃成功");
+                ToDamage.ToDamage_1P(attack_powar / 2);
+                Stomp = false;
+
+            }
+        }
+
     }
 
     void growth()
@@ -470,6 +553,238 @@ public class Player2PController_hati : MonoBehaviour
         hasGrown = true;
         float directionX = Mathf.Sign(transform.localScale.x);
         transform.localScale = new Vector3(1.2f * directionX, 1.2f, 1.2f);
+    }
+
+    public void ApplyDiveHitKnockback(float directionX)
+    {
+        // すでに操作不能（スタン中）なら重複して食らわない
+        if (!isStopped)
+        {
+            StartCoroutine(DiveHitKnockbackRoutine(directionX));
+        }
+    }
+
+
+
+    // 2Pがノックバックして吹き飛び、着地後に硬直するコルーチン
+    private IEnumerator DiveHitKnockbackRoutine(float directionX)
+    {
+        isStopped = true; // 操作不能（スタン）状態にする
+        goJump = false;
+        goattack_2P = false;
+
+        // インスペクターで設定した値を使って弾き飛ばす
+        rbody.linearVelocity = Vector2.zero;
+        Vector2 force = new Vector2(directionX * diveKnockbackForceX, diveKnockbackForceY);
+        rbody.AddForce(force, ForceMode2D.Impulse);
+
+        // 吹き飛び中の角度は -45度 で固定
+        transform.rotation = Quaternion.Euler(0, 0, -45f);
+
+        // 空中にいる間は待機し、地面に触れるまでループする
+        while (isStopped && !onGround)
+        {
+            yield return null;
+        }
+
+        // 地面に着地したら、その場で設定された秒数だけ追加で硬直する
+        rbody.linearVelocity = new Vector2(0f, rbody.linearVelocity.y); // X軸の慣性を消す
+        yield return new WaitForSeconds(diveStunDuration);
+
+        // 角度を元に戻し、操作不能を解除する
+        transform.rotation = Quaternion.Euler(0, 0, 0);
+        isStopped = false;
+        Debug.Log("2P：スタンから復帰しました");
+    }
+
+    // 2Pから呼び出されるノックバックの受付メソッド
+    public void ApplyKnockback(float directionX, float forceX, float forceY, float duration, float stunDur, float invincDur)
+    {
+        // 自分がすでに操作不能、または無敵時間中ならノックバックを無視する
+        if (!isStopped && !isInvincible)
+        {
+            // 落下攻撃中にノックバックを食らった場合は、落下攻撃状態を強制解除
+            if (isDiving) isDiving = false;
+            StartCoroutine(KnockbackRoutine(directionX, forceX, forceY, duration, stunDur, invincDur));
+        }
+    }
+
+    // ノックバックして一定時間操作不能＆傾けるコルーチン
+    private IEnumerator KnockbackRoutine(float directionX, float forceX, float forceY, float duration, float stunDur, float invincDur)
+    {
+        isStopped = true;
+        hasLandedDuringKnockback = false; // 着地フラグをリセット
+        axisH = 0f;
+        goJump = false;
+        goattack_2P = false;
+        // 初期ノックバック（上向きと横向きに弾き飛ばす）
+        rbody.linearVelocity = Vector2.zero;
+        Vector2 force = new Vector2(directionX * forceX, forceY);
+        rbody.AddForce(force, ForceMode2D.Impulse);
+        // プレイヤーの画像をZ軸を中心に45度傾ける
+        transform.rotation = Quaternion.Euler(0, 0, 45f);
+        // 地面に着地するか、通常の空中ノックバック時間が終わるまでループ待機
+        float timer = 0f;
+        while (timer < duration && !hasLandedDuringKnockback)
+        {
+            timer += Time.deltaTime;
+            yield return null;
+        }
+        // もし上のループが「着地」によって抜けた場合
+        if (hasLandedDuringKnockback)
+        {
+            // 着地後の硬直カウント開始
+            yield return new WaitForSeconds(stunDur);
+        }
+        // プレイヤーの角度を 0度（元通り）に戻す
+        transform.rotation = Quaternion.Euler(0, 0, 0);
+        isStopped = false; // 操作を再開
+                           // スタンから復帰した直後に無敵時間を開始する
+        StartCoroutine(InvincibleRoutine(invincDur));
+    }
+
+    // 一定時間スタン（ノックバック）が効かなくなるコルーチン
+    private IEnumerator InvincibleRoutine(float invincDur)
+    {
+        isInvincible = true;
+        Debug.Log("スタン無効");
+        yield return new WaitForSeconds(invincDur);
+        isInvincible = false;
+        Debug.Log("スタン有効");
+    }
+    // ノックバック中の着地検知
+    private void OnCollisionEnter2D(Collision2D other)
+    {
+        //落下攻撃中に敵当たった場合
+        if (isDiving && (other.gameObject.CompareTag("1P") || other.gameObject.layer == LayerMask.NameToLayer("player_1")))
+        {
+            float currentDirX = -Mathf.Sign(transform.localScale.x);
+
+            Player1PController_hati p1Script_hati_poison = other.gameObject.GetComponent<Player1PController_hati>();
+            PlayerController p1Script_kabuto_poison = other.gameObject.GetComponent<PlayerController>();
+            Player1PController_kuwagata p1Script_kuwa_poison = other.gameObject.GetComponent<Player1PController_kuwagata>();
+            Player1PController_kumo p1Script_kumo_poison = other.gameObject.GetComponent<Player1PController_kumo>();
+            Player1PController_batta p1Script_batta_poison = other.gameObject.GetComponent<Player1PController_batta>();
+            Player1PController_kamakiri p1Script_kama_poison = other.gameObject.GetComponent<Player1PController_kamakiri>();
+
+            if (p1Script_hati_poison != null)
+            {
+                // 1Pの向き（currentDirX）と同じ方向へ2Pを吹き飛ばす
+                float launchDirection = currentDirX;
+
+                // 吹き飛ばす横の力、浮かせる縦の力、着地後の硬直秒数
+                p1Script_hati_poison.ApplyDiveHitKnockback(launchDirection);
+
+                // 踏みつけ成功時に2PのHPを減らす処理
+
+                Stomp = true;
+            }
+            else if (p1Script_kabuto_poison != null)
+            {
+                // 1Pの向き（currentDirX）と同じ方向へ2Pを吹き飛ばす
+                float launchDirection = currentDirX;
+
+                // 吹き飛ばす横の力、浮かせる縦の力、着地後の硬直秒数
+                p1Script_kabuto_poison.ApplyDiveHitKnockback(launchDirection);
+
+                // 踏みつけ成功時に2PのHPを減らす処理
+
+                Stomp = true;
+            }
+            else if (p1Script_kuwa_poison != null)
+            {
+                // 1Pの向き（currentDirX）と同じ方向へ2Pを吹き飛ばす
+                float launchDirection = currentDirX;
+
+                // 吹き飛ばす横の力、浮かせる縦の力、着地後の硬直秒数
+                p1Script_kuwa_poison.ApplyDiveHitKnockback(launchDirection);
+
+                // 踏みつけ成功時に2PのHPを減らす処理
+
+                Stomp = true;
+            }
+            else if (p1Script_kumo_poison != null)
+            {
+                // 1Pの向き（currentDirX）と同じ方向へ2Pを吹き飛ばす
+                float launchDirection = currentDirX;
+
+                // 吹き飛ばす横の力、浮かせる縦の力、着地後の硬直秒数
+                p1Script_kumo_poison.ApplyDiveHitKnockback(launchDirection);
+
+                // 踏みつけ成功時に2PのHPを減らす処理
+
+                Stomp = true;
+            }
+            else if (p1Script_batta_poison != null)
+            {
+                // 1Pの向き（currentDirX）と同じ方向へ2Pを吹き飛ばす
+                float launchDirection = currentDirX;
+
+                // 吹き飛ばす横の力、浮かせる縦の力、着地後の硬直秒数
+                p1Script_kumo_poison.ApplyDiveHitKnockback(launchDirection);
+
+                // 踏みつけ成功時に2PのHPを減らす処理
+
+                Stomp = true;
+            }
+            else if (p1Script_kama_poison != null)
+            {
+                // 1Pの向き（currentDirX）と同じ方向へ2Pを吹き飛ばす
+                float launchDirection = currentDirX;
+
+                // 吹き飛ばす横の力、浮かせる縦の力、着地後の硬直秒数
+                p1Script_kama_poison.ApplyDiveHitKnockback(launchDirection);
+
+                // 踏みつけ成功時に2PのHPを減らす処理
+
+                Stomp = true;
+            }
+
+            isDiving = false;
+            isStopped = false;
+
+            // ぶつかった瞬間の速度を一度完全にリセット
+            rbody.linearVelocity = Vector2.zero;
+
+            // 跳ね返る方向は、進んでいた方向（currentDirX）の「逆」
+            float bounceDirection = -currentDirX;
+
+            Vector2 bounceVector = new Vector2(bounceDirection * diveBounceForceX, diveBounceForceY);
+            rbody.AddForce(bounceVector, ForceMode2D.Impulse);
+
+            return;
+
+        }
+
+        // 既存のノックバック中の着地判定
+        if (isStopped && !hasLandedDuringKnockback && ((1 << other.gameObject.layer) & groundLayer) != 0)
+        {
+            hasLandedDuringKnockback = true;
+            rbody.linearVelocity = new Vector2(0f, rbody.linearVelocity.y);
+        }
+    }
+
+    //TapOrHoldExampleから短押しされた時に呼び出されるメソッド
+    public void OnAttackInputPressed()
+    {
+        // 操作不能（スタン中など）なら入力を受け付けない
+        if (isStopped && !isDiving) return;
+
+        if (onGround)
+        {
+            // 地上にいるときは通常攻撃
+            goattack_2P = true;
+            Debug.Log("地上通常攻撃");
+        }
+        else if(gofry == true)
+        {
+            // 空中にいるときは、Wキーが押されていても無視して落下攻撃を発動
+            isDiving = true;
+            isStopped = true; // 落下中は通常の左右移動やジャンプを受け付けない
+            goJump = false;   // 空中でのジャンプ予約を強制クリア
+            gofry = false;
+            Debug.Log("空中落下攻撃");
+        }
     }
 
 }

@@ -8,34 +8,31 @@ public class attack_1P : MonoBehaviour
     [SerializeField] private float MAX_HP_1P = 100; // 最大HP
     static public float currentHP_1P = 100; // 現在HP
     static public float baby_debuff = 2; // 幼虫時のデバフステータス
+    static public float currentstun_2P = 0.1f;//スタン状態
+    static public bool canstun = false;//スタン状態
 
     [SerializeField] private Image _hpbarFill; // HPバーのImage
 
     private Coroutine dotCoroutine;
 
-
+    private Coroutine stunCoroutine; // 連続でスタンしたときのタイマーリセット用
 
     void Start()
     {
         currentHP_1P = MAX_HP_1P;
 
-        //cure_1P = GameObject.Find("Item_HP");
+        
 
         UpdateHPBar(); // 起動時にHPバーを最大にする
     }
     void Update()
     {
-        //if (cure_1P.GetComponent<Item_HP>().Cure == true)
-        //{
-        //    Debug.Log("aaa");
-        //    currentHP_1P += 25;
-        //    UpdateHPBar(); // 起動時にHPバーを最大にする
-        //}
+       
 
 
     }
 
-    // 相手の攻撃プログラムから呼び出されるメソッド
+    // 相手の攻撃プログラムから呼び出されるメソッド(基本攻撃）
     public void ToDamage_1P(float damage)
     {
         currentHP_1P -= damage;
@@ -56,6 +53,7 @@ public class attack_1P : MonoBehaviour
 
     }
 
+    // 相手の攻撃プログラムから呼び出されるメソッド(強攻撃）
     public void ToDamage_1P_strong(float damage)
     {
         currentHP_1P -= damage * 2;
@@ -94,6 +92,28 @@ public class attack_1P : MonoBehaviour
 
     }
 
+
+    // 相手の攻撃プログラムから呼び出されるメソッド(カブトムシスタン）
+    public void ToStun_1P(bool stun)
+    {
+        canstun = stun;
+        Debug.Log("スタン状態付与");
+
+        // すでにスタン中にもう一度スタンを受けた場合、前のタイマーを止める
+        if (stunCoroutine != null)
+        {
+            StopCoroutine(stunCoroutine);
+        }
+
+        //秒速で解除するプログラム（クールタイムは別にある）
+        stunCoroutine = StartCoroutine(RecoverStun(0.1f));
+
+        Debug.Log("スタン状態付与");
+
+    }
+
+
+
     public void ToDamage_1P_strong_baby(float damage)
     {
         currentHP_1P -= damage * 2 / baby_debuff;
@@ -110,13 +130,30 @@ public class attack_1P : MonoBehaviour
         }
     }
 
+  
+
+
+    //回復
     public void ToCute(float cure)
     {
         currentHP_1P += cure;
         Debug.Log("1P残りHP" + currentHP_1P);
+        if(currentHP_1P >= 100)
+        {
+            currentHP_1P = 100;
+        }
 
         UpdateHPBar(); // ダメージを受けたらHPバーを更新する
 
+    }
+
+    // 指定した秒数待ってから false に戻す処理
+    private IEnumerator RecoverStun(float waitTime)
+    {
+        yield return new WaitForSeconds(waitTime); // waitTime秒だけ待つ
+
+        canstun = false;
+        
     }
 
     // 2Pから呼び出される継続ダメージの受付メソッド
@@ -161,7 +198,7 @@ public class attack_1P : MonoBehaviour
     
 
 
-   
+
 
 
     // HPバーの見た目を変化させるメソッド

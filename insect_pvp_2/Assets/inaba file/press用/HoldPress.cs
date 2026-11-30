@@ -1,0 +1,141 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Interactions;
+
+public class TapOrHoldExample : MonoBehaviour
+{
+    [SerializeField] private InputAction _inputAction;
+
+    // PlayerControllerへの参照
+    private PlayerController playerController;
+    private Player2PController player2PController;
+    private Player1PController_hati player1PController_hati;
+    private Player2PController_hati player2PController_hati;
+
+    // PlayerThrow_1Pへの参照
+    // private PlayerThrow_1P playerThrow;
+
+    // クモ操作用への参照
+    private PlayerController_3P spiderController;
+
+    private void Awake()
+    {
+        playerController = GetComponent<PlayerController>();
+        player2PController = GetComponent<Player2PController>();
+        player1PController_hati = GetComponent<Player1PController_hati>();
+        player2PController_hati = GetComponent<Player2PController_hati>();
+        // playerThrow = GetComponent<PlayerThrow_1P>();
+
+        spiderController = GetComponent<PlayerController_3P>();
+    }
+
+    private void OnEnable()
+    {
+        _inputAction.performed += OnPerformed;
+        _inputAction.Enable();
+    }
+
+    private void OnDisable()
+    {
+        _inputAction.Disable();
+        _inputAction.performed -= OnPerformed;
+    }
+
+    private void OnPerformed(InputAction.CallbackContext ctx)
+    {
+        // 既存のPlayerControllerの処理
+        if (playerController != null)
+        {
+            switch (ctx.interaction)
+            {
+                case TapInteraction:
+                    Debug.Log("短押しされたよ！");
+
+                    playerController.OnAttackInputPressed();
+                    break;
+
+                case HoldInteraction:
+                    Debug.Log("長押しされたよ！");
+
+                    //if (playerThrow != null)
+                    //{
+                    //    playerThrow.OnThrowInputHeld();
+                    //}
+                    break;
+            }
+        }
+        if (player2PController != null)
+        {
+            switch (ctx.interaction)
+            {
+                case TapInteraction:
+                    Debug.Log("短押しされたよ！");
+
+                    player2PController.OnAttackInputPressed();
+                    break;
+
+                case HoldInteraction:
+                    Debug.Log("長押しされたよ！");
+
+                    //if (playerThrow != null)
+                    //{
+                    //    playerThrow.OnThrowInputHeld();
+                    //}
+                    break;
+            }
+        }
+        if (player1PController_hati != null)
+        {
+            switch (ctx.interaction)
+            {
+                case TapInteraction:
+                    Debug.Log("短押しされたよ！");
+
+                    player1PController_hati.OnAttackInputPressed();
+                    break;
+
+                case HoldInteraction:
+                    Debug.Log("長押しされたよ！");
+
+                    //if (playerThrow != null)
+                    //{
+                    //    playerThrow.OnThrowInputHeld();
+                    //}
+                    break;
+            }
+        }
+        if (player2PController_hati != null)
+        {
+            switch (ctx.interaction)
+            {
+                case TapInteraction:
+                    Debug.Log("短押しされたよ！");
+
+                    player2PController_hati.OnAttackInputPressed();
+                    break;
+
+                case HoldInteraction:
+                    Debug.Log("長押しされたよ！");
+
+                    //if (playerThrow != null)
+                    //{
+                    //    playerThrow.OnThrowInputHeld();
+                    //}
+                    break;
+            }
+        }
+
+        // クモ操作用の処理
+        if (spiderController != null)
+        {
+            switch (ctx.interaction)
+            {
+                case HoldInteraction:
+                    Debug.Log("クモの強攻撃");
+                    spiderController.OnWebAttackInputHeld();
+                    break;
+            }
+        }
+    }
+
+}

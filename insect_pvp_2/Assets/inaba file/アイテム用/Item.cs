@@ -12,10 +12,18 @@ public class Item : MonoBehaviour
             if (player != null)
             { 
                 player.growthTimer = 0;
-
             }
 
             // ÉAÉCÉeÉÄÇè¡ñ≈Ç≥ÇπÇÈ
+            Destroy(gameObject);
+        }
+        else if (collision.gameObject.CompareTag("2P"))
+        {
+            Player2PController player = collision.gameObject.GetComponent<Player2PController>();
+            if (player != null)
+            {
+                player.growthTimer = 0;
+            }
             Destroy(gameObject);
         }
     }

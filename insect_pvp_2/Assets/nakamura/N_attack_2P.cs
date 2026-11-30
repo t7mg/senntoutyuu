@@ -7,11 +7,17 @@ public class attack_2P : MonoBehaviour
     [SerializeField] private float MAX_HP_2P = 100; // 最大HP
     static public float currentHP_2P = 100; // 現在HP
     static public float baby_debuff = 2.0f; // 幼虫時のデバフステータス
+    static public float currentstun_2P = 0.1f;//スタン状態
+    static public bool canstun = false;
+
+    private Coroutine stunCoroutine; // 連続でスタンしたときのタイマーリセット用
+
     [SerializeField] private Image _hpbarFill; // 2P用のHPバーのImage
+    
 
-    public GameObject getstan2P;
+   
 
-    public bool CanStun = false;
+  
 
     private Coroutine dotCoroutine;
 
@@ -67,10 +73,7 @@ public class attack_2P : MonoBehaviour
 
         Debug.Log("2P残りHP" + currentHP_2P);
 
-        //if (getstan2P.GetComponent<Player2PController>().getstan == false)
-        //{
-        //    CanStun = false;
-        //}
+    
 
         UpdateHPBar(); // ダメージを受けたらHPバーを更新する
 
@@ -101,13 +104,44 @@ public class attack_2P : MonoBehaviour
 
     }
 
+   
+    public void ToStun_2P(bool stun)
+    {    
+        canstun = stun;
+
+        // すでにスタン中にもう一度スタンを受けた場合、前のタイマーを止める
+        if (stunCoroutine != null)
+        {
+            StopCoroutine(stunCoroutine);
+        }
+
+        //秒速で解除するプログラム（クールタイムは別にある）
+        stunCoroutine = StartCoroutine(RecoverStun(0.1f));
+
+        Debug.Log("スタン状態付与");
+
+    }
+
     public void ToCute(float cure)
     {
         currentHP_2P += cure;
         Debug.Log("1P残りHP" + currentHP_2P);
+        if (currentHP_2P >= 100)
+        {
+            currentHP_2P = 100;
+        }
 
         UpdateHPBar(); // ダメージを受けたらHPバーを更新する
 
+    }
+
+    // 指定した秒数待ってから false に戻す処理
+    private IEnumerator RecoverStun(float waitTime)
+    {
+        yield return new WaitForSeconds(waitTime); // waitTime秒だけ待つ
+
+        canstun = false;
+       
     }
 
     // 2Pから呼び出される継続ダメージの受付メソッド

@@ -4,8 +4,8 @@ using UnityEngine.UIElements;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Interactions;
 using UnityEngine.Rendering.Universal;
-
-
+using System.Collections;
+using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class Player1PController_batta : MonoBehaviour
 {
@@ -31,6 +31,8 @@ public class Player1PController_batta : MonoBehaviour
     public bool CanMove = true;
     bool right = true;
     bool left = false;
+    public float stan_cooltime = 300.0f;
+    public float current_stan_cooltime;
 
     [Header("ダッシュ、飛行設定")]
     public float dashSpeed = 6.0f;             // ダッシュ時の移動速度
@@ -51,7 +53,21 @@ public class Player1PController_batta : MonoBehaviour
     public float growthTimer = 60.0f; // 成長までの時間
     private bool hasGrown = false; // すでに成長したかどうかのフラグ
 
-   
+    [Header("ノックバック・スタン設定")]
+    public bool isStopped = false;             // スタン中フラグ
+    public float knockbackForce = 7.0f; // ノックバックの左右への強さ
+    public float knockbackUpForce = 3.0f; // ノックバック時に少し浮き上がる強さ
+    public float knockbackDuration = 0.4f; // 空中での操作不能時間（秒）
+    public float landStunDuration = 1.0f; // 着地後の硬直時間（秒）
+    public float invincibleDuration = 3.0f; //スタン復帰後の無敵時間（秒）
+
+    public float diveBounceForceX = 4.0f;      // 敵を踏んだあとに後ろに下がる強さ
+    public float diveBounceForceY = 6.0f;      // 敵を踏んだあとに上に跳ね上がる強さ
+
+    [Header("ダイブ被弾時のノックバック設定")]
+    [SerializeField] private float diveKnockbackForceX = 5f;   // 横方向の吹き飛び力
+    [SerializeField] private float diveKnockbackForceY = 8f;   // 上方向の吹き飛び力
+    [SerializeField] private float diveStunDuration = 1.0f;    // 着地後の硬直時間
 
     //SE
     //public AudioClip normal_SE;
@@ -59,7 +75,11 @@ public class Player1PController_batta : MonoBehaviour
 
     AudioSource play_SE;
 
+    public attack_1P attack_stun;
+
     [SerializeField] private InputAction _inputAction;
+
+
     void Start()
     {
         //Rigitbody2Dをとってくる
@@ -72,7 +92,7 @@ public class Player1PController_batta : MonoBehaviour
         currentSpeed = speed; // 初期速度は通常速度
         attack_cooltime = Max_attack_cooltime;
         currentstrong_cooltime = strong_cooltime;
-
+        current_stan_cooltime = stan_cooltime;
     }
 
 
@@ -85,6 +105,7 @@ public class Player1PController_batta : MonoBehaviour
         }
 
 
+     
 
         // タイマー処理
         if (!hasGrown)
@@ -94,6 +115,11 @@ public class Player1PController_batta : MonoBehaviour
             {
                 growth();
             }
+        }
+
+        if (attack_1P.canstun)
+        {
+            isStopped = true;
         }
 
         if (attack_cooltime > 0)
@@ -118,19 +144,36 @@ public class Player1PController_batta : MonoBehaviour
             currentstrong_cooltime--;
             CanMove = false;
         }
-        else if(strong == false)
-        
+        else if (strong == false)
+
         {
             CanMove = true;
         }
 
+        if (isStopped == true)
+        {
+            current_stan_cooltime--;
+        }
+        if (current_stan_cooltime < 0)
+        {
+            isStopped = false;
 
-            //地上判定
-            onGround = Physics2D.CircleCast(transform.position, //発射位置
+            current_stan_cooltime = stan_cooltime;
+        }
+
+
+        //地上判定
+        onGround = Physics2D.CircleCast(transform.position, //発射位置
                                             0.2f,               //円の半径
                                             Vector2.down,       //発射方向
                                             0.0f,               //発射距離
                                             groundLayer);       //検出するレイヤー
+        if (isStopped == true)
+        {
+            axisH = 0f;
+            return;
+        }
+
 
 
 
@@ -177,7 +220,7 @@ public class Player1PController_batta : MonoBehaviour
 
             transform.localScale = new Vector2(-1, 1);//左右反転
             transform.localScale = new Vector3(-Mathf.Abs(currentScale.x), currentScale.y, currentScale.z);
-            
+
         }
         else if (axisH > 0.0f)
         {
@@ -185,7 +228,7 @@ public class Player1PController_batta : MonoBehaviour
 
             transform.localScale = new Vector2(1, 1);//左右反転
             transform.localScale = new Vector3(Mathf.Abs(currentScale.x), currentScale.y, currentScale.z);
-           
+
         }
 
         //攻撃（S）の入力チェック
@@ -246,6 +289,8 @@ public class Player1PController_batta : MonoBehaviour
         {
             return;
         }
+
+       
 
         if (onGround || axisH != 0)  //地面の上or速度が0ではない
         {
@@ -388,6 +433,13 @@ public class Player1PController_batta : MonoBehaviour
     private void OnTriggerStay2D(Collider2D collision)
     {
 
+        if (isStopped && ((1 << collision.gameObject.layer) & groundLayer) != 0)
+        {
+            rbody.linearVelocity = new Vector2(0f, rbody.linearVelocity.y);
+        }
+
+        Player2PController p2Script = collision.gameObject.GetComponent<Player2PController>();
+
         if (collision.gameObject.layer == LayerMask.NameToLayer("Player_2") && goattack_1P == true && normal == true)
         {
 
@@ -420,40 +472,47 @@ public class Player1PController_batta : MonoBehaviour
             //Debug.Log("敵が見つかりませんでした。");
         }
 
-            if (collision.gameObject.layer == LayerMask.NameToLayer("Player_2") && strong == true)
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_2") && strong == true)
+        {
+            if (strong == true && hasGrown == true)
             {
-                if (strong == true && hasGrown == true)
+                if (collision.TryGetComponent<attack_2P>(out var ToDamage))
                 {
-                    if (collision.TryGetComponent<attack_2P>(out var ToDamage))
-                    {
-                        ToDamage.ToDamage_2P_strong(attack_powar);
-                        //Debug.Log("ダメージ成功");
-                        // play_SE.PlayOneShot(strong_SE);
-                        goattack_1P = false;
-                        strong = false;
-                    }
+                    ToDamage.ToDamage_2P_strong(attack_powar);
+                    //Debug.Log("ダメージ成功");
+                    // play_SE.PlayOneShot(strong_SE);
+                    goattack_1P = false;
+                    strong = false;
                 }
-
-                else if (strong == true && hasGrown == false)
-                {
-
-                    if (collision.TryGetComponent<attack_2P>(out var ToDamage))
-                    {
-                        ToDamage.ToDamage_2P_strong_baby(attack_powar);
-                        //Debug.Log("ダメージ成功");
-                        // play_SE.PlayOneShot(strong_SE);
-                        goattack_1P = false;
-                        strong = false;
-                    }
-                }
-
-
             }
 
-        if(collision.gameObject.CompareTag("Wall"))
+            else if (strong == true && hasGrown == false)
+            {
+
+                if (collision.TryGetComponent<attack_2P>(out var ToDamage))
+                {
+                    ToDamage.ToDamage_2P_strong_baby(attack_powar);
+                    //Debug.Log("ダメージ成功");
+                    // play_SE.PlayOneShot(strong_SE);
+                    goattack_1P = false;
+                    strong = false;
+                }
+            }
+
+
+        }
+
+        if (collision.gameObject.CompareTag("Wall"))
         {
             strong = false;
         }
+
+        // --- ノックバック処理は確率に関係なく毎回行う場合 ---
+        //float directionX = collision.transform.position.x - transform.position.x;
+        //float knockbackDirection = directionX > 0 ? 1f : -1f;
+
+        //if (p2Script != null)
+        //    p2Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
 
     }
 
@@ -463,11 +522,45 @@ public class Player1PController_batta : MonoBehaviour
         float directionX = Mathf.Sign(transform.localScale.x);
         transform.localScale = new Vector3(1.2f * directionX, 1.5f, 1.5f);
     }
+
+    public void ApplyDiveHitKnockback(float directionX)
+    {
+        // すでに操作不能（スタン中）なら重複して食らわない
+        if (!isStopped)
+        {
+            StartCoroutine(DiveHitKnockbackRoutine(directionX));
+        }
+    }
+
+    // 2Pがノックバックして吹き飛び、着地後に硬直するコルーチン
+    private IEnumerator DiveHitKnockbackRoutine(float directionX)
+    {
+        isStopped = true; // 操作不能（スタン）状態にする
+        goJump = false;
+        goattack_1P = false;
+
+        // インスペクターで設定した値を使って弾き飛ばす
+        rbody.linearVelocity = Vector2.zero;
+        Vector2 force = new Vector2(directionX * diveKnockbackForceX, diveKnockbackForceY);
+        rbody.AddForce(force, ForceMode2D.Impulse);
+
+        // 吹き飛び中の角度は -45度 で固定
+        transform.rotation = Quaternion.Euler(0, 0, -45f);
+
+        // 空中にいる間は待機し、地面に触れるまでループする
+        while (isStopped && !onGround)
+        {
+            yield return null;
+        }
+
+        // 地面に着地したら、その場で設定された秒数だけ追加で硬直する
+        rbody.linearVelocity = new Vector2(0f, rbody.linearVelocity.y); // X軸の慣性を消す
+        yield return new WaitForSeconds(diveStunDuration);
+
+        // 角度を元に戻し、操作不能を解除する
+        transform.rotation = Quaternion.Euler(0, 0, 0);
+        isStopped = false;
+        Debug.Log("2P：スタンから復帰しました");
+    }
 }
-
-
-
-
-
-
 
