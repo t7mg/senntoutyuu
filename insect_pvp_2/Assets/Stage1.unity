@@ -3196,6 +3196,7 @@ GameObject:
   - component: {fileID: 589729408}
   - component: {fileID: 589729409}
   - component: {fileID: 589729414}
+  - component: {fileID: 589729415}
   m_Layer: 10
   m_Name: kuwagata - 1P
   m_TagString: 1P
@@ -3221,6 +3222,7 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
+  onGround: 0
   attack_powar: 15
   airNattack_powar: 10
   attack_cooltime: 0
@@ -3240,6 +3242,8 @@ MonoBehaviour:
   doubleTapThreshold: 0.3
   I_can_fry: 500
   frying_spped: 5
+  isGrabSlowed: 0
+  grabSlowAmount: 2.5
   growthTimer: 60
   getstan: 1
   isStopped: 0
@@ -3248,6 +3252,7 @@ MonoBehaviour:
   knockbackDuration: 0.4
   landStunDuration: 1
   invincibleDuration: 3
+  isInvincible: 0
   diveKnockbackForceX: 5
   diveKnockbackForceY: 8
   diveStunDuration: 1
@@ -3434,6 +3439,34 @@ MonoBehaviour:
   atkbox1P_kuwa: {fileID: 589729407}
   getattackbox_Normal: {fileID: 0}
   getattackbox_airN: {fileID: 0}
+--- !u!114 &589729415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 589729407}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34ee50b185c220a4f9330ea91c33e761, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  throwBoxOffset: {x: 0.8, y: 0}
+  throwBoxSize: {x: 1, y: 1.2}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 2048
+  throwDamage: 10
+  grabHoldTime: 2
+  throwWhiffRecovery: 0.5
+  holdOffset: {x: 0, y: 1.2}
+  throwKnockbackForceX: 12
+  throwKnockbackForceY: 6
+  throwLandStunDuration: 0.8
+  wallHitDamage: 15
+  wallHitStunBonus: 1.5
+  grabSlowAmount: 2.5
+  throwInvincibleTime: 2
 --- !u!1 &596598518
 GameObject:
   m_ObjectHideFlags: 0
@@ -5470,11 +5503,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   countdownScript: {fileID: 112127007}
-  characterA: {fileID: 386294912}
+  characterA: {fileID: 589729407}
   characterB: {fileID: 450947569}
   notbattle1: {fileID: 98195138}
   notbattle2: {fileID: 507386640}
-  notbattle3: {fileID: 589729407}
+  notbattle3: {fileID: 386294912}
   notbattle4: {fileID: 871849801}
 --- !u!4 &1140446199
 Transform:
@@ -5830,12 +5863,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   countdownScript: {fileID: 112127007}
-  characterA: {fileID: 1471173050}
+  characterA: {fileID: 1070264020}
   characterB: {fileID: 1660295284}
   notbattle1: {fileID: 1790061394}
   notbattle2: {fileID: 641054448}
   notbattle3: {fileID: 245965288}
-  notbattle4: {fileID: 1070264020}
+  notbattle4: {fileID: 1471173050}
 --- !u!1 &1471173050
 GameObject:
   m_ObjectHideFlags: 0

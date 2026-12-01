@@ -11,9 +11,11 @@ public class TapOrHoldExample : MonoBehaviour
     private Player2PController player2PController;
     private Player1PController_hati player1PController_hati;
     private Player2PController_hati player2PController_hati;
+    private Player1PController_kuwagata player1PController_kuwa;
+    private Player2PController_kuwagata player2PController_kuwa;
 
     // PlayerThrow_1Pへの参照
-    // private PlayerThrow_1P playerThrow;
+    private PlayerThrow_1P playerThrow;
 
     // クモ操作用への参照
     private PlayerController_3P spiderController;
@@ -24,7 +26,9 @@ public class TapOrHoldExample : MonoBehaviour
         player2PController = GetComponent<Player2PController>();
         player1PController_hati = GetComponent<Player1PController_hati>();
         player2PController_hati = GetComponent<Player2PController_hati>();
-        // playerThrow = GetComponent<PlayerThrow_1P>();
+        player1PController_kuwa = GetComponent<Player1PController_kuwagata>();
+        player2PController_kuwa = GetComponent<Player2PController_kuwagata>();
+        playerThrow = GetComponent<PlayerThrow_1P>();
 
         spiderController = GetComponent<PlayerController_3P>();
     }
@@ -121,6 +125,46 @@ public class TapOrHoldExample : MonoBehaviour
                     //{
                     //    playerThrow.OnThrowInputHeld();
                     //}
+                    break;
+            }
+        }
+        if (player1PController_kuwa != null)
+        {
+            switch (ctx.interaction)
+            {
+                case TapInteraction:
+                    Debug.Log("短押しされたよ！");
+
+                    player1PController_kuwa.OnAttackInputPressed();
+                    break;
+
+                case HoldInteraction:
+                    Debug.Log("長押しされたよ！");
+
+                    if (playerThrow != null)
+                    {
+                        playerThrow.OnThrowInputHeld();
+                    }
+                    break;
+            }
+        }
+        if (player2PController_kuwa != null)
+        {
+            switch (ctx.interaction)
+            {
+                case TapInteraction:
+                    Debug.Log("短押しされたよ！");
+
+                    player2PController_kuwa.OnAttackInputPressed();
+                    break;
+
+                case HoldInteraction:
+                    Debug.Log("長押しされたよ！");
+
+                    if (playerThrow != null)
+                    {
+                        playerThrow.OnThrowInputHeld();
+                    }
                     break;
             }
         }

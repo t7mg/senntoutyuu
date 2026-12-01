@@ -15,7 +15,7 @@ public class Player2PController_kuwagata : MonoBehaviour
     public float jump = 9.0f;   //ジャンプ力
     public LayerMask groundLayer;    //着地できるレイヤー
     bool goJump = false;        //ジャンプ開始フラグ
-    bool onGround = false;      //地面フラグ
+    public bool onGround = false;      //地面フラグ
     public float attack_powar = 5.0f;       //攻撃力
     public float airNattack_powar = 10.0f;   //落下攻撃力
     //public float HP_2P = 100.0f;               //HP
@@ -33,6 +33,7 @@ public class Player2PController_kuwagata : MonoBehaviour
     public float currentairN_cooltime = 100.0f;
     public float stan_cooltime = 300.0f;
     public float current_stan_cooltime;
+    public bool isThrown = false;
 
     [Header("ダッシュ設定")]
     public float dashSpeed = 6.0f;             // ダッシュ時の移動速度
@@ -46,6 +47,8 @@ public class Player2PController_kuwagata : MonoBehaviour
     private float lastATime = 0f;              // Aキーの前回タップ時間
     private float lastUpTime = 0f;              // Wキーの前回タップ時間
     private KeyCode activeDashKey = KeyCode.None; // ダッシュを維持しているキー
+    public bool isGrabSlowed = false;          // 掴み中かどうか
+    public float grabSlowAmount = 2.5f;        // 掴み中の速度低下量
 
     [Header("成長タイマー設定")]
     public float growthTimer = 60.0f; // 成長までの時間
@@ -61,6 +64,7 @@ public class Player2PController_kuwagata : MonoBehaviour
     public float knockbackDuration = 0.4f; // 空中での操作不能時間（秒）
     public float landStunDuration = 1.0f; // 着地後の硬直時間（秒）
     public float invincibleDuration = 3.0f; //スタン復帰後の無敵時間（秒）
+    public bool isInvincible = false;          // 無敵時間フラグ
 
     [Header("ダイブ被弾時のノックバック設定")]
     [SerializeField] private float diveKnockbackForceX = 5f;   // 横方向の吹き飛び力
@@ -69,6 +73,10 @@ public class Player2PController_kuwagata : MonoBehaviour
 
 
     [SerializeField] private InputAction _inputAction;
+
+    // クモの糸による速度低下
+    private Coroutine slowCoroutine;
+    private float slowMultiplier = 1.0f;
 
     public attack_2P attack_stun;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -93,8 +101,7 @@ public class Player2PController_kuwagata : MonoBehaviour
             return;
         }
 
-        // --- 操作不能の時は以下の入力処理をすべてスキップ ---
-        if (isStopped) return;
+    
 
         // タイマー処理
         if (!hasGrown)
@@ -270,7 +277,10 @@ public class Player2PController_kuwagata : MonoBehaviour
         if (onGround || axisH != 0)  //地面の上or速度が0ではない
         {
             //速度を更新する
-            rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
+            if (!isThrown)
+            {
+                rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
+            }
         }
         if (onGround)
         {
@@ -543,6 +553,50 @@ public class Player2PController_kuwagata : MonoBehaviour
         transform.rotation = Quaternion.Euler(0, 0, 0);
         isStopped = false;
         Debug.Log("2P：スタンから復帰しました");
+    }
+
+    
+
+    public void OnAttackInputPressed()
+    {
+        // 操作不能（スタン中など）なら入力を受け付けない
+        if (isStopped) return;
+
+        if (onGround)
+        {
+            // 地上にいるときは通常攻撃
+            goattack_2P = true;
+            Debug.Log("地上通常攻撃");
+        }
+        else if (gofry == true)
+        {
+            // 空中にいるときは、Wキーが押されていても無視して落下攻撃を発動
+            isStopped = true; // 落下中は通常の左右移動やジャンプを受け付けない
+            goJump = false;   // 空中でのジャンプ予約を強制クリア
+            gofry = false;
+            Debug.Log("空中落下攻撃");
+        }
+    }
+
+
+    // 移動速度を更新する
+    public void SetMoveSpeed(float newSpeed)
+    {
+        speed = newSpeed;
+        UpdateCurrentSpeed();
+    }
+
+    // 現在の状態に合わせて移動速度を更新する
+    private void UpdateCurrentSpeed()
+    {
+        float baseSpeed = isDashing ? dashSpeed : speed;
+
+        if (isGrabSlowed)
+        {
+            baseSpeed = Mathf.Max(0f, baseSpeed - grabSlowAmount);
+        }
+
+        currentSpeed = baseSpeed * slowMultiplier;
     }
 
 }
