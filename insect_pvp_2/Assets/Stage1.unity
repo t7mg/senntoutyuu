@@ -3197,6 +3197,7 @@ GameObject:
   - component: {fileID: 589729409}
   - component: {fileID: 589729414}
   - component: {fileID: 589729415}
+  - component: {fileID: 589729416}
   m_Layer: 10
   m_Name: kuwagata - 1P
   m_TagString: 1P
@@ -3237,6 +3238,7 @@ MonoBehaviour:
   cannot_airN: 0
   stan_cooltime: 300
   current_stan_cooltime: 0
+  isThrown: 0
   getstan2P: {fileID: 0}
   dashSpeed: 6
   doubleTapThreshold: 0.3
@@ -3451,22 +3453,52 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34ee50b185c220a4f9330ea91c33e761, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  throwBoxOffset: {x: 0.8, y: 0}
-  throwBoxSize: {x: 1, y: 1.2}
+  throwCircleOffset: {x: -1.7, y: 1.5}
+  throwCircleRadius: 2
   enemyLayer:
     serializedVersion: 2
     m_Bits: 2048
   throwDamage: 10
   grabHoldTime: 2
   throwWhiffRecovery: 0.5
-  holdOffset: {x: 0, y: 1.2}
-  throwKnockbackForceX: 12
+  holdOffset: {x: -2, y: 1.2}
+  throwKnockbackForceX: -12
   throwKnockbackForceY: 6
   throwLandStunDuration: 0.8
   wallHitDamage: 15
   wallHitStunBonus: 1.5
   grabSlowAmount: 2.5
   throwInvincibleTime: 2
+  ignoreCollisionTime: 2
+--- !u!114 &589729416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 589729407}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f87f04972f610d4f9136c4143f620b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _inputAction:
+    m_Name: Input
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 2f40f37f-ce3f-4d62-9bac-f5da3178552c
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 8213bfd4-8a45-4eb7-9405-2ea8eb6ce58a
+      m_Path: <Keyboard>/s
+      m_Interactions: Tap(pressPoint=1),Hold(pressPoint=1)
+      m_Processors: 
+      m_Groups: 
+      m_Action: Input
+      m_Flags: 0
+    m_Flags: 0
 --- !u!1 &596598518
 GameObject:
   m_ObjectHideFlags: 0
@@ -5238,6 +5270,8 @@ GameObject:
   - component: {fileID: 1070264021}
   - component: {fileID: 1070264022}
   - component: {fileID: 1070264027}
+  - component: {fileID: 1070264028}
+  - component: {fileID: 1070264029}
   m_Layer: 11
   m_Name: kuwagata - 2P
   m_TagString: 2P
@@ -5263,6 +5297,7 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
+  onGround: 0
   attack_powar: 15
   airNattack_powar: 10
   attack_cooltime: 0
@@ -5276,10 +5311,13 @@ MonoBehaviour:
   currentairN_cooltime: 100
   stan_cooltime: 300
   current_stan_cooltime: 0
+  isThrown: 0
   dashSpeed: 6
   doubleTapThreshold: 0.3
   I_can_fry: 500
   frying_spped: 5
+  isGrabSlowed: 0
+  grabSlowAmount: 2.5
   growthTimer: 60
   isStopped: 0
   knockbackForce: 7
@@ -5287,6 +5325,7 @@ MonoBehaviour:
   knockbackDuration: 0.4
   landStunDuration: 1
   invincibleDuration: 3
+  isInvincible: 0
   diveKnockbackForceX: 5
   diveKnockbackForceY: 8
   diveStunDuration: 1
@@ -5473,6 +5512,64 @@ MonoBehaviour:
   atkbox2P_kuwa: {fileID: 1070264020}
   getattackbox_Normal: {fileID: 0}
   getattackbox_airN: {fileID: 0}
+--- !u!114 &1070264028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1070264020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f87f04972f610d4f9136c4143f620b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _inputAction:
+    m_Name: Input
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 52a27394-f382-4e5b-975b-a911c158545d
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: c3532a2a-e4c0-4e00-8c1c-a2a7c246dfdd
+      m_Path: <Keyboard>/downArrow
+      m_Interactions: Tap(pressPoint=1),Hold(pressPoint=1)
+      m_Processors: 
+      m_Groups: 
+      m_Action: Input
+      m_Flags: 0
+    m_Flags: 0
+--- !u!114 &1070264029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1070264020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 429c296738e88ca44b71be2f98391908, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  throwCircleOffset: {x: 1.7, y: 1.5}
+  throwCircleRadius: 2
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 1024
+  throwDamage: 10
+  grabHoldTime: 2
+  throwWhiffRecovery: 0.5
+  holdOffset: {x: 2, y: 1.2}
+  throwKnockbackForceX: 12
+  throwKnockbackForceY: 6
+  throwLandStunDuration: 0.8
+  wallHitDamage: 15
+  wallHitStunBonus: 1.5
+  grabSlowAmount: 2.5
+  throwInvincibleTime: 2
+  ignoreCollisionTime: 0.5
 --- !u!1 &1140446197
 GameObject:
   m_ObjectHideFlags: 0
@@ -6751,8 +6848,8 @@ Transform:
   m_GameObject: {fileID: 1586315707}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -9.24, y: 0.03, z: 0}
-  m_LocalScale: {x: 0.6102, y: 10.0877, z: 1}
+  m_LocalPosition: {x: -9.7374, y: 0.03, z: 0}
+  m_LocalScale: {x: 1.6050091, y: 10.0877, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -7730,8 +7827,8 @@ Transform:
   m_GameObject: {fileID: 1720291312}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 9.27, y: 0, z: 0}
-  m_LocalScale: {x: 0.6102, y: 10.0877, z: 1}
+  m_LocalPosition: {x: 9.8097, y: 0, z: 0}
+  m_LocalScale: {x: 1.6896437, y: 10.0877, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -7986,7 +8083,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2005040311663161981, guid: 62b5087c5da17fe47a9f6993d30c29bb, type: 3}
       propertyPath: spawnInterval
-      value: 1.8
+      value: 91.61
       objectReference: {fileID: 0}
     - target: {fileID: 2005040311663161981, guid: 62b5087c5da17fe47a9f6993d30c29bb, type: 3}
       propertyPath: countdownScript
