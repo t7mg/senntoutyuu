@@ -36,6 +36,7 @@ public class PlayerController : MonoBehaviour
     public float stan_cooltime = 300.0f;
     public float current_stan_cooltime;
     public bool Stomp = false;
+    public bool isThrown = false;
 
     [Header("ダッシュ、飛行設定")]
     public float dashSpeed = 6.0f;             // ダッシュ時の移動速度
@@ -312,8 +313,10 @@ public class PlayerController : MonoBehaviour
         if (onGround || axisH != 0)  //地面の上or速度が0ではない
         {
             //速度を更新する
-            rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
-            
+            if (!isThrown)
+            {
+                rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
+            }
         }
         
         if (onGround)

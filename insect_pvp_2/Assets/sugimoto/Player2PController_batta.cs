@@ -32,6 +32,7 @@ public class Player2PController_batta : MonoBehaviour
     public bool CanMove = true;
     bool right = false;
     bool left = true;
+    public bool isThrown = false;
 
     [Header("ダッシュ設定")]
     public float dashSpeed = 6.0f;             // ダッシュ時の移動速度
@@ -57,7 +58,7 @@ public class Player2PController_batta : MonoBehaviour
     public float landStunDuration = 1.0f; // 着地後の硬直時間（秒）
     public float invincibleDuration = 3.0f; //スタン復帰後の無敵時間（秒）
     // 操作不能・無敵フラグ
-    private bool isStopped = false;
+    public bool isStopped = false;
 
     [Header("ダイブ被弾時のノックバック設定")]
     [SerializeField] private float diveKnockbackForceX = 5f;   // 横方向の吹き飛び力
@@ -268,6 +269,7 @@ public class Player2PController_batta : MonoBehaviour
         if (onGround || axisH != 0)  //地面の上or速度が0ではない
         {
             //速度を更新する
+            if(!isThrown)
             rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
         }
         if (onGround)

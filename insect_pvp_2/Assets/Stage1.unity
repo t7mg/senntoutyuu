@@ -459,6 +459,7 @@ MonoBehaviour:
   strong_cooltime: 300
   stan_cooltime: 300
   current_stan_cooltime: 0
+  isThrown: 0
   dashSpeed: 6
   doubleTapThreshold: 0.3
   I_can_fry: 500
@@ -945,6 +946,7 @@ MonoBehaviour:
   bind: 0
   bind_cooltime: 300
   current_bind_cooltime: 0
+  isThrown: 0
   dashSpeed: 6
   doubleTapThreshold: 0.3
   I_can_fry: 500
@@ -1746,6 +1748,7 @@ MonoBehaviour:
   stan_cooltime: 300
   current_stan_cooltime: 0
   Stomp: 0
+  isThrown: 0
   dashSpeed: 6
   doubleTapThreshold: 0.3
   I_can_fry: 500
@@ -1986,6 +1989,8 @@ GameObject:
   - component: {fileID: 450947577}
   - component: {fileID: 450947579}
   - component: {fileID: 450947581}
+  - component: {fileID: 450947582}
+  - component: {fileID: 450947583}
   m_Layer: 10
   m_Name: kabutomusi_0
   m_TagString: 1P
@@ -2272,6 +2277,7 @@ MonoBehaviour:
   stan_cooltime: 300
   current_stan_cooltime: 0
   Stomp: 0
+  isThrown: 0
   dashSpeed: 6
   doubleTapThreshold: 0.3
   I_can_fry: 500
@@ -2356,6 +2362,80 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
+--- !u!114 &450947582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 450947569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53dd8ba6f059ef44693fa3c6d65eb0cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player1PController_kuwagata: {fileID: 0}
+  rbody: {fileID: 0}
+  myColliders: []
+  throwCircleOffset: {x: 0.8, y: 0}
+  throwCircleRadius: 1
+  enemyLayer:
+    m_Bits: 0
+  throwDamage: 10
+  grabHoldTime: 2
+  throwWhiffRecovery: 0.5
+  holdOffset: {x: 0, y: 1.2}
+  throwKnockbackForceX: 12
+  throwKnockbackForceY: 6
+  throwLandStunDuration: 0.8
+  wallHitDamage: 15
+  wallHitStunBonus: 1.5
+  grabSlowAmount: 2.5
+  throwInvincibleTime: 2
+  ignoreCollisionTime: 0.5
+  isThrowInvincible: 0
+  originalPlayerSpeed: 0
+  isGrabbing: 0
+  currentTargetP2: {fileID: 0}
+  currentP2Colliders: []
+  targetOriginalGravity: 1
+--- !u!114 &450947583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 450947569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53dd8ba6f059ef44693fa3c6d65eb0cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player1PController_kuwagata: {fileID: 0}
+  rbody: {fileID: 0}
+  myColliders: []
+  throwCircleOffset: {x: 0.8, y: 0}
+  throwCircleRadius: 1
+  enemyLayer:
+    m_Bits: 0
+  throwDamage: 10
+  grabHoldTime: 2
+  throwWhiffRecovery: 0.5
+  holdOffset: {x: 0, y: 1.2}
+  throwKnockbackForceX: 12
+  throwKnockbackForceY: 6
+  throwLandStunDuration: 0.8
+  wallHitDamage: 15
+  wallHitStunBonus: 1.5
+  grabSlowAmount: 2.5
+  throwInvincibleTime: 2
+  ignoreCollisionTime: 0.5
+  isThrowInvincible: 0
+  originalPlayerSpeed: 0
+  isGrabbing: 0
+  currentTargetP2: {fileID: 0}
+  currentP2Colliders: []
+  targetOriginalGravity: 1
 --- !u!1 &455193087
 GameObject:
   m_ObjectHideFlags: 0
@@ -2764,6 +2844,7 @@ MonoBehaviour:
   bind: 0
   bind_cooltime: 300
   current_bind_cooltime: 0
+  isThrown: 0
   dashSpeed: 6
   doubleTapThreshold: 0.3
   I_can_fry: 500
@@ -3196,8 +3277,8 @@ GameObject:
   - component: {fileID: 589729408}
   - component: {fileID: 589729409}
   - component: {fileID: 589729414}
-  - component: {fileID: 589729415}
   - component: {fileID: 589729416}
+  - component: {fileID: 589729415}
   m_Layer: 10
   m_Name: kuwagata - 1P
   m_TagString: 1P
@@ -3470,6 +3551,12 @@ MonoBehaviour:
   grabSlowAmount: 2.5
   throwInvincibleTime: 2
   ignoreCollisionTime: 2
+  targetAttack1P_kuwagata: {fileID: 589729409}
+  targetAttack1P_kabuto: {fileID: 450947576}
+  targetAttack1P_kama: {fileID: 507386647}
+  targetAttack1P_batta: {fileID: 871849802}
+  targetAttack1P_hati: {fileID: 386294913}
+  targetAttack1P_kumo: {fileID: 98195144}
 --- !u!114 &589729416
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3869,6 +3956,7 @@ MonoBehaviour:
   current_stan_cooltime: 0
   DashAttack: 30
   CanMove: 1
+  isThrown: 0
   dashSpeed: 6
   doubleTapThreshold: 0.3
   I_can_fry: 500
@@ -3879,6 +3967,7 @@ MonoBehaviour:
   knockbackDuration: 0.4
   landStunDuration: 1
   invincibleDuration: 3
+  isStopped: 0
   diveKnockbackForceX: 5
   diveKnockbackForceY: 8
   diveStunDuration: 1
@@ -4325,6 +4414,7 @@ MonoBehaviour:
   CanMove: 1
   stan_cooltime: 300
   current_stan_cooltime: 0
+  isThrown: 0
   dashSpeed: 6
   doubleTapThreshold: 0.3
   I_can_fry: 500
@@ -5570,6 +5660,12 @@ MonoBehaviour:
   grabSlowAmount: 2.5
   throwInvincibleTime: 2
   ignoreCollisionTime: 0.5
+  targetAttack1P_kuwagata: {fileID: 0}
+  targetAttack1P_kabuto: {fileID: 0}
+  targetAttack1P_kama: {fileID: 0}
+  targetAttack1P_batta: {fileID: 0}
+  targetAttack1P_hati: {fileID: 0}
+  targetAttack1P_kumo: {fileID: 0}
 --- !u!1 &1140446197
 GameObject:
   m_ObjectHideFlags: 0
@@ -5601,11 +5697,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   countdownScript: {fileID: 112127007}
   characterA: {fileID: 589729407}
-  characterB: {fileID: 450947569}
-  notbattle1: {fileID: 98195138}
-  notbattle2: {fileID: 507386640}
-  notbattle3: {fileID: 386294912}
-  notbattle4: {fileID: 871849801}
+  characterB: {fileID: 507386640}
+  notbattle1: {fileID: 386294912}
+  notbattle2: {fileID: 450947569}
+  notbattle3: {fileID: 871849801}
+  notbattle4: {fileID: 98195138}
 --- !u!4 &1140446199
 Transform:
   m_ObjectHideFlags: 0
@@ -5961,11 +6057,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   countdownScript: {fileID: 112127007}
   characterA: {fileID: 1070264020}
-  characterB: {fileID: 1660295284}
-  notbattle1: {fileID: 1790061394}
-  notbattle2: {fileID: 641054448}
-  notbattle3: {fileID: 245965288}
-  notbattle4: {fileID: 1471173050}
+  characterB: {fileID: 1790061394}
+  notbattle1: {fileID: 1471173050}
+  notbattle2: {fileID: 245965288}
+  notbattle3: {fileID: 1660295284}
+  notbattle4: {fileID: 641054448}
 --- !u!1 &1471173050
 GameObject:
   m_ObjectHideFlags: 0
@@ -6017,6 +6113,7 @@ MonoBehaviour:
   stan_cooltime: 300
   current_stan_cooltime: 0
   Stomp: 0
+  isThrown: 0
   getstan1P: {fileID: 450947569}
   dashSpeed: 6
   doubleTapThreshold: 0.3
@@ -7113,6 +7210,7 @@ MonoBehaviour:
   stan_cooltime: 319.1
   current_stan_cooltime: 0
   canstan_2P: 0
+  isThrown: 0
   getstan1P: {fileID: 450947569}
   dashSpeed: 8
   doubleTapThreshold: 0.3
@@ -7880,6 +7978,7 @@ MonoBehaviour:
   current_stan_cooltime: 0
   strong: 0
   strong_cooltime: 300
+  isThrown: 0
   dashSpeed: 6
   doubleTapThreshold: 0.3
   I_can_fry: 500

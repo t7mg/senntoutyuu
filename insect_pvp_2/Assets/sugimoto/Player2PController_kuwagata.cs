@@ -417,7 +417,7 @@ public class Player2PController_kuwagata : MonoBehaviour
         PlayerController p1Script = this.gameObject.GetComponent<PlayerController>();
 
 
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && goattack_2P == true)
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && goattack_2P == true && normal == true)
         {
 
 
@@ -432,19 +432,6 @@ public class Player2PController_kuwagata : MonoBehaviour
                     normal = false;
                 }
             }
-
-            else if (strong == true && hasGrown == true)
-            {
-                if (collision.TryGetComponent<attack_1P>(out var ToDamage))
-                {
-                    ToDamage.ToDamage_1P_strong(attack_powar);
-                    //Debug.Log("ダメージ成功");
-
-                    goattack_2P = false;
-                    strong = false;
-                }
-
-            }
             else if (normal == true && hasGrown == false)
             {
                 if (collision.TryGetComponent<attack_1P>(out var ToDamage))
@@ -457,17 +444,8 @@ public class Player2PController_kuwagata : MonoBehaviour
                     //Debug.Log("omaeyowai");
                 }
             }
-            else if (strong == true && hasGrown == false)
-            {
-                if (collision.TryGetComponent<attack_1P>(out var ToDamage))
-                {
-                    ToDamage.ToDamage_1P_strong_baby(attack_powar);
-                    //Debug.Log("ダメージ成功");
-                    // play_SE.PlayOneShot(strong_SE);
-                    goattack_2P = false;
-                    strong = false;
-                }
-            }
+
+            
             else if (aerial_attack == true && hasGrown == true)
             {
                 if (collision.TryGetComponent<attack_1P>(out var ToDamage))
@@ -479,18 +457,19 @@ public class Player2PController_kuwagata : MonoBehaviour
                     aerial_attack = false;
                 }
             }
-            else if (aerial_attack == true && hasGrown == false)
-            {
-                if (collision.TryGetComponent<attack_1P>(out var ToDamage))
-                {
-                    ToDamage.ToDamage_1P(airNattack_powar);
-                    Debug.Log("落下ダメージ成功");
-                    //play_SE.PlayOneShot(normal_SE);
-                    goattack_2P = false;
-                    aerial_attack = false;
-                }
-            }
+           
 
+        }
+        else if (aerial_attack == true && hasGrown == false)
+        {
+            if (collision.TryGetComponent<attack_1P>(out var ToDamage))
+            {
+                ToDamage.ToDamage_1P(airNattack_powar);
+                Debug.Log("落下ダメージ成功");
+                //play_SE.PlayOneShot(normal_SE);
+                goattack_2P = false;
+                aerial_attack = false;
+            }
         }
         else
         {
@@ -507,6 +486,7 @@ public class Player2PController_kuwagata : MonoBehaviour
 
             p1Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
     }
+
 
     void growth()
     {

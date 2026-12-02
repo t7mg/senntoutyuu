@@ -14,8 +14,9 @@ public class TapOrHoldExample : MonoBehaviour
     private Player1PController_kuwagata player1PController_kuwa;
     private Player2PController_kuwagata player2PController_kuwa;
 
-    // PlayerThrow_1Pへの参照
+    // PlayerThrow_1P、2Pへの参照
     private PlayerThrow_1P playerThrow;
+    private PlayerThrow_2P playerThrow_2P;
 
     // クモ操作用への参照
     private PlayerController_3P spiderController;
@@ -29,6 +30,7 @@ public class TapOrHoldExample : MonoBehaviour
         player1PController_kuwa = GetComponent<Player1PController_kuwagata>();
         player2PController_kuwa = GetComponent<Player2PController_kuwagata>();
         playerThrow = GetComponent<PlayerThrow_1P>();
+        playerThrow_2P = GetComponent<PlayerThrow_2P>();
 
         spiderController = GetComponent<PlayerController_3P>();
     }
@@ -161,9 +163,9 @@ public class TapOrHoldExample : MonoBehaviour
                 case HoldInteraction:
                     Debug.Log("長押しされたよ！");
 
-                    if (playerThrow != null)
+                    if (playerThrow_2P != null)
                     {
-                        playerThrow.OnThrowInputHeld();
+                        playerThrow_2P.OnThrowInputHeld();
                     }
                     break;
             }

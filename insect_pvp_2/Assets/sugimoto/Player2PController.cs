@@ -29,6 +29,7 @@ public class Player2PController : MonoBehaviour
     public float current_stan_cooltime;
     bool getStun = false;
     public bool canstan_2P = false;
+    public bool isThrown = false;
 
     public GameObject getstan1P;
 
@@ -274,6 +275,7 @@ public class Player2PController : MonoBehaviour
         if (onGround || axisH != 0)  //地面の上or速度が0ではない
         {
             //速度を更新する
+            if(!isThrown)
             rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
         }
         if (onGround)
