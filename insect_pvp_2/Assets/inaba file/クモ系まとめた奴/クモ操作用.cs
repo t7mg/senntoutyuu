@@ -11,10 +11,16 @@ public class PlayerController_3P : MonoBehaviour
     public LayerMask groundLayer;// 着地できるレイヤー
     public bool goJump = false;        // ジャンプ開始フラグ
     public bool onGround = false;      // 地面フラグ
-    public float attackpowar = 5.0f;       // 攻撃力
+    public float attack_powar = 5.0f;       // 攻撃力
     public float HP_1P = 100.0f;               // HP
     public float attack_cooltime = 60.0f;    // 攻撃クールタイム
     public bool canattack = true;
+    public bool isThrown = false;
+    bool goattack_1P;                  //攻撃開始フラグ    
+    public float Max_attack_cooltime = 300.0f;
+    bool normal = false;
+    public bool strong = false;
+
 
     [Header("ダッシュ設定")]
     public float dashSpeed = 6.0f;             // ダッシュ時の移動速度
@@ -34,6 +40,18 @@ public class PlayerController_3P : MonoBehaviour
     [Header("ノックバック・スタン設定")]
     public bool isStopped = false;             // スタン中フラグ
     public bool isInvincible = false;          // 無敵時間フラグ
+
+    [Header("ノックバック設定")]
+    public float knockbackForce = 7.0f; // ノックバックの左右への強さ
+    public float knockbackUpForce = 3.0f; // ノックバック時に少し浮き上がる強さ
+    public float knockbackDuration = 0.4f; // 空中での操作不能時間（秒）
+    public float landStunDuration = 1.0f; // 着地後の硬直時間（秒）
+    public float invincibleDuration = 3.0f; //スタン復帰後の無敵時間（秒）
+
+    [Header("ダイブ被弾時のノックバック設定")]
+    [SerializeField] private float diveKnockbackForceX = 5f;   // 横方向の吹き飛び力
+    [SerializeField] private float diveKnockbackForceY = 8f;   // 上方向の吹き飛び力
+    [SerializeField] private float diveStunDuration = 1.0f;    // 着地後の硬直時間
 
     [Header("糸移動設定")]
     public WebMove_3P webMove;
@@ -69,26 +87,12 @@ public class PlayerController_3P : MonoBehaviour
             }
         }
 
-        float currentScaleY = Mathf.Abs(transform.localScale.y);
-
-        //足の裏（0.5）より少し上の「体の中」からキャストをスタートさせる
-        Vector2 castOrigin = (Vector2)transform.position + Vector2.down * (0.4f * currentScaleY);
-
-        // これにより、足の裏から外側へ「0.1」はみ出して床を探すことになります
-        float castDistance = 0.2f * currentScaleY;
-
-        // 4. 横幅はプレイヤーの幅（1.0）より少し小さめ（0.8）にする
-        Vector2 boxSize = new Vector2(0.8f * Mathf.Abs(transform.localScale.x), 0.02f * currentScaleY);
-
-        // 5. BoxCastを実行
-        onGround = Physics2D.BoxCast(
-            castOrigin,
-            boxSize,
-            0.0f,
-            Vector2.down,
-            castDistance,
-            groundLayer
-        );
+        //地上判定
+        onGround = Physics2D.CircleCast(transform.position, //発射位置
+                                        0.2f,               //円の半径
+                                        Vector2.down,       //発射方向
+                                        0.0f,               //発射距離
+                                        groundLayer);            //検出するレイヤー
 
         // 操作不能中は以下の入力処理を行わない
         if (isStopped)
@@ -138,7 +142,7 @@ public class PlayerController_3P : MonoBehaviour
             {
                 // 右移動
                 transform.localScale = new Vector3(
-                    -Mathf.Abs(currentScale.x),
+                    Mathf.Abs(currentScale.x),
                     currentScale.y,
                     currentScale.z
                 );
@@ -147,7 +151,7 @@ public class PlayerController_3P : MonoBehaviour
             {
                 // 左移動
                 transform.localScale = new Vector3(
-                    Mathf.Abs(currentScale.x),
+                    -Mathf.Abs(currentScale.x),
                     currentScale.y,
                     currentScale.z
                 );
@@ -195,7 +199,7 @@ public class PlayerController_3P : MonoBehaviour
                 if (Time.time - lastDTime <= doubleTapThreshold)
                 {
                     isDashing = true;
-                    activeDashKey = KeyCode.D;
+                    activeDashKey = KeyCode.LeftArrow;
                     UpdateCurrentSpeed();
                     Debug.Log("右ダッシュ開始！");
                 }
@@ -208,7 +212,7 @@ public class PlayerController_3P : MonoBehaviour
                 if (Time.time - lastATime <= doubleTapThreshold)
                 {
                     isDashing = true;
-                    activeDashKey = KeyCode.A;
+                    activeDashKey = KeyCode.RightArrow;
                     UpdateCurrentSpeed();
                     Debug.Log("左ダッシュ開始！");
                 }
@@ -263,6 +267,63 @@ public class PlayerController_3P : MonoBehaviour
         if (webAttack != null)
         {
             webAttack.ShootWeb();
+        }
+    }
+
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        if (isStopped && ((1 << collision.gameObject.layer) & groundLayer) != 0)
+        {
+            rbody.linearVelocity = new Vector2(0f, rbody.linearVelocity.y);
+        }
+
+        PlayerController p1Script = this.gameObject.GetComponent<PlayerController>();
+
+
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_2") && goattack_1P == true && normal == true)
+        {
+
+
+            if (normal == true && hasGrown == true)
+            {
+                if (collision.TryGetComponent<attack_2P>(out var ToDamage))
+                {
+                    ToDamage.ToDamage_2P(attack_powar);
+                    //Debug.Log("ダメージ成功a");
+
+                    goattack_1P = false;
+                    normal = false;
+                }
+            }
+            else if (normal == true && hasGrown == false)
+            {
+                if (collision.TryGetComponent<attack_2P>(out var ToDamage))
+                {
+                    ToDamage.ToDamage_2P_baby(attack_powar);
+                    //Debug.Log("ダメージ成功");
+                    // play_SE.PlayOneShot(normal_SE);
+                    goattack_1P = false;
+                    normal = false;
+                    //Debug.Log("omaeyowai");
+                }
+            }
+
+
+
+            else
+            {
+
+                goattack_1P = false;
+
+                //Debug.Log("敵が見つかりませんでした。");
+            }
+            // --- ノックバック処理は確率に関係なく毎回行う場合 ---
+            float directionX = collision.transform.position.x - transform.position.x;
+            float knockbackDirection = directionX > 0 ? 1f : -1f;
+
+            if (p1Script != null)
+
+                p1Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
         }
     }
 }

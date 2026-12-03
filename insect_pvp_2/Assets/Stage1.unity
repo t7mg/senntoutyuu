@@ -427,6 +427,10 @@ GameObject:
   - component: {fileID: 98195140}
   - component: {fileID: 98195139}
   - component: {fileID: 98195144}
+  - component: {fileID: 98195147}
+  - component: {fileID: 98195146}
+  - component: {fileID: 98195145}
+  - component: {fileID: 98195148}
   m_Layer: 10
   m_Name: kumo - 1P
   m_TagString: 1P
@@ -441,7 +445,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 98195138}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a63c8f3037db8d47b7aaaa75f8d3faa, type: 3}
   m_Name: 
@@ -624,6 +628,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 455193088}
+  - {fileID: 1875631884}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &98195144
@@ -640,6 +645,124 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   MAX_HP_1P: 100
   _hpbarFill: {fileID: 1938946505}
+--- !u!114 &98195145
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98195138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96d0995bf81359e46b1b7c9daff564ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  webRange: 20
+  webAngle: 45
+  wallLayer:
+    serializedVersion: 2
+    m_Bits: 4096
+  pullSpeed: 8
+  pullDuration: 3
+  coolTime: 3
+  shootPoint: {fileID: 1875631884}
+  webLinePrefab: {fileID: 3001527073701378584, guid: ab039c944bccd9d408edc67e0d5c5194, type: 3}
+  webWidth: 1
+  webLengthMultiplier: 1
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 2048
+  enemyPullSpeed: 8
+  enemyPullStopDistance: 0.8
+--- !u!114 &98195146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98195138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0df71abea5f1a8d47ab70b07461f9d8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  webPrefab: {fileID: 1095337262160279481, guid: 6bfb5457de177564db7285fe1e4b3ae9, type: 3}
+  shootPoint: {fileID: 1875631884}
+  coolTime: 2
+--- !u!114 &98195147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98195138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 882234bcdb8060a4a9892af0cf5bcaa3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  countdownScript: {fileID: 112127007}
+  speed: 3
+  jump: 9
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  goJump: 0
+  onGround: 0
+  attack_powar: 5
+  HP_1P: 100
+  attack_cooltime: 60
+  canattack: 1
+  isThrown: 0
+  Max_attack_cooltime: 300
+  strong: 0
+  dashSpeed: 6
+  doubleTapThreshold: 0.3
+  isGrabSlowed: 0
+  grabSlowAmount: 2.5
+  growthTimer: 162.85
+  isStopped: 0
+  isInvincible: 0
+  knockbackForce: 7
+  knockbackUpForce: 3
+  knockbackDuration: 0.4
+  landStunDuration: 1
+  invincibleDuration: 3
+  diveKnockbackForceX: 5
+  diveKnockbackForceY: 8
+  diveStunDuration: 1
+  webMove: {fileID: 98195145}
+  doubleTapTime: 0.3
+  webAttack: {fileID: 98195146}
+--- !u!114 &98195148
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98195138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f87f04972f610d4f9136c4143f620b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _inputAction:
+    m_Name: Input
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 8a79706a-bd2b-4f9e-b554-6aa900cff228
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 099cccb8-949c-4aa5-9d3a-d527ebae772e
+      m_Path: <Keyboard>/s
+      m_Interactions: Tap(pressPoint=1),Hold(pressPoint=1)
+      m_Processors: 
+      m_Groups: 
+      m_Action: Input
+      m_Flags: 0
+    m_Flags: 0
 --- !u!1 &112127006
 GameObject:
   m_ObjectHideFlags: 0
@@ -1699,6 +1822,7 @@ GameObject:
   - component: {fileID: 386294913}
   - component: {fileID: 386294919}
   - component: {fileID: 386294920}
+  - component: {fileID: 386294921}
   m_Layer: 10
   m_Name: hati - 1P
   m_TagString: 1P
@@ -1972,6 +2096,20 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
+--- !u!114 &386294921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 386294912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a720c292319797c43a1c37d668e66b44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  MAX_HP_1P: 100
+  _hpbarFill: {fileID: 0}
 --- !u!1 &450947569
 GameObject:
   m_ObjectHideFlags: 0
@@ -2374,31 +2512,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53dd8ba6f059ef44693fa3c6d65eb0cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  player1PController_kuwagata: {fileID: 0}
-  rbody: {fileID: 0}
-  myColliders: []
-  throwCircleOffset: {x: 0.8, y: 0}
-  throwCircleRadius: 1
-  enemyLayer:
-    m_Bits: 0
-  throwDamage: 10
-  grabHoldTime: 2
-  throwWhiffRecovery: 0.5
-  holdOffset: {x: 0, y: 1.2}
-  throwKnockbackForceX: 12
-  throwKnockbackForceY: 6
-  throwLandStunDuration: 0.8
-  wallHitDamage: 15
-  wallHitStunBonus: 1.5
-  grabSlowAmount: 2.5
-  throwInvincibleTime: 2
-  ignoreCollisionTime: 0.5
-  isThrowInvincible: 0
-  originalPlayerSpeed: 0
-  isGrabbing: 0
-  currentTargetP2: {fileID: 0}
-  currentP2Colliders: []
-  targetOriginalGravity: 1
 --- !u!114 &450947583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2411,31 +2524,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53dd8ba6f059ef44693fa3c6d65eb0cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  player1PController_kuwagata: {fileID: 0}
-  rbody: {fileID: 0}
-  myColliders: []
-  throwCircleOffset: {x: 0.8, y: 0}
-  throwCircleRadius: 1
-  enemyLayer:
-    m_Bits: 0
-  throwDamage: 10
-  grabHoldTime: 2
-  throwWhiffRecovery: 0.5
-  holdOffset: {x: 0, y: 1.2}
-  throwKnockbackForceX: 12
-  throwKnockbackForceY: 6
-  throwLandStunDuration: 0.8
-  wallHitDamage: 15
-  wallHitStunBonus: 1.5
-  grabSlowAmount: 2.5
-  throwInvincibleTime: 2
-  ignoreCollisionTime: 0.5
-  isThrowInvincible: 0
-  originalPlayerSpeed: 0
-  isGrabbing: 0
-  currentTargetP2: {fileID: 0}
-  currentP2Colliders: []
-  targetOriginalGravity: 1
 --- !u!1 &455193087
 GameObject:
   m_ObjectHideFlags: 0
@@ -3551,12 +3639,12 @@ MonoBehaviour:
   grabSlowAmount: 2.5
   throwInvincibleTime: 2
   ignoreCollisionTime: 2
-  targetAttack1P_kuwagata: {fileID: 589729409}
-  targetAttack1P_kabuto: {fileID: 450947576}
-  targetAttack1P_kama: {fileID: 507386647}
-  targetAttack1P_batta: {fileID: 871849802}
-  targetAttack1P_hati: {fileID: 386294913}
-  targetAttack1P_kumo: {fileID: 98195144}
+  targetAttack2P_kuwagata: {fileID: 1070264022}
+  targetAttack2P_kabuto: {fileID: 1660295290}
+  targetAttack2P_kama: {fileID: 245965296}
+  targetAttack2P_batta: {fileID: 641054449}
+  targetAttack2P_hati: {fileID: 1471173058}
+  targetAttack2P_kumo: {fileID: 1790061400}
 --- !u!114 &589729416
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5660,12 +5748,12 @@ MonoBehaviour:
   grabSlowAmount: 2.5
   throwInvincibleTime: 2
   ignoreCollisionTime: 0.5
-  targetAttack1P_kuwagata: {fileID: 0}
-  targetAttack1P_kabuto: {fileID: 0}
-  targetAttack1P_kama: {fileID: 0}
-  targetAttack1P_batta: {fileID: 0}
-  targetAttack1P_hati: {fileID: 0}
-  targetAttack1P_kumo: {fileID: 0}
+  targetAttack1P_kuwagata: {fileID: 589729409}
+  targetAttack1P_kabuto: {fileID: 450947576}
+  targetAttack1P_kama: {fileID: 507386647}
+  targetAttack1P_batta: {fileID: 871849802}
+  targetAttack1P_hati: {fileID: 386294913}
+  targetAttack1P_kumo: {fileID: 98195144}
 --- !u!1 &1140446197
 GameObject:
   m_ObjectHideFlags: 0
@@ -5696,12 +5784,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   countdownScript: {fileID: 112127007}
-  characterA: {fileID: 589729407}
+  characterA: {fileID: 98195138}
   characterB: {fileID: 507386640}
   notbattle1: {fileID: 386294912}
   notbattle2: {fileID: 450947569}
   notbattle3: {fileID: 871849801}
-  notbattle4: {fileID: 98195138}
+  notbattle4: {fileID: 589729407}
 --- !u!4 &1140446199
 Transform:
   m_ObjectHideFlags: 0
@@ -6078,6 +6166,7 @@ GameObject:
   - component: {fileID: 1471173057}
   - component: {fileID: 1471173058}
   - component: {fileID: 1471173059}
+  - component: {fileID: 1471173060}
   m_Layer: 11
   m_Name: hati - 2P
   m_TagString: 2P
@@ -6353,6 +6442,20 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
+--- !u!114 &1471173060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1471173050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e92e5cf80e0741f4793ff7087b8e50d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  MAX_HP_2P: 100
+  _hpbarFill: {fileID: 0}
 --- !u!1 &1488354876
 GameObject:
   m_ObjectHideFlags: 0
@@ -7959,7 +8062,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1790061394}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 21f6de3db769ca34ab806d526c1b6fbb, type: 3}
   m_Name: 
@@ -8241,6 +8344,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 62b5087c5da17fe47a9f6993d30c29bb, type: 3}
+--- !u!1 &1875631883
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1875631884}
+  m_Layer: 0
+  m_Name: shootpoint_1P
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1875631884
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875631883}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.03, y: 0.74, z: 0.026936933}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 98195143}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1891359791
 GameObject:
   m_ObjectHideFlags: 0

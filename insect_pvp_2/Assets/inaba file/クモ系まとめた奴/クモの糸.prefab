@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2692223419422517323}
   - component: {fileID: 5681766327829700557}
   - component: {fileID: -7130076038122658881}
+  - component: {fileID: 3733679476071503164}
   m_Layer: 0
   m_Name: "\u30AF\u30E2\u306E\u7CF8"
   m_TagString: Untagged
@@ -78,7 +79,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 3
   m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -143,6 +144,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   destroyTime: 3
+  slowRate: 0.5
+  slowDuration: 3
 --- !u!50 &-7130076038122658881
 Rigidbody2D:
   serializedVersion: 5
@@ -170,3 +173,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &3733679476071503164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1095337262160279481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a225b1dbcefc6b47b0e6d58b2530c9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  moveSpeed: 8
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 2048
+  destroyTime: 3
+  slowRate: 0.5
+  slowDuration: 3
