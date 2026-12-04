@@ -1,53 +1,49 @@
-using Unity.VisualScripting;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Interactions;
-using UnityEngine.UIElements;
-using System.Collections;
-using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class Player2PController_kumo : MonoBehaviour
 {
+    // カウントダウンスクリプトを参照するための変数
     [SerializeField] private Countdown countdownScript;
-    Rigidbody2D rbody;          //Rigidbody2D型の変数
-    float axisH = 0.0f;         //入力
-    public float speed = 3.0f;  //移動速度
-    public float jump = 9.0f;   //ジャンプ力
-    public LayerMask groundLayer;    //着地できるレイヤー
-    bool goJump = false;        //ジャンプ開始フラグ
-    public bool onGround = false;      //地面フラグ
-    public float attack_powar = 5.0f;       //攻撃力
-    //public float HP_2P = 100.0f;               //HP
-    bool goattack_2P;                  //攻撃開始フラグ
-    bool canattack;
-    public float attack_cooltime;   //攻撃クールタイム
+    Rigidbody2D rbody;          // Rigidbody2D型の変数
+    Animator anim;
+    float axisH = 0.0f;         // 入力
+    public float speed = 3.0f;  // 移動速度
+    public float jump = 9.0f;   // ジャンプ力
+    public LayerMask groundLayer;// 着地できるレイヤー
+    public bool goJump = false;        // ジャンプ開始フラグ
+    public bool onGround = false;      // 地面フラグ
+    public float attack_powar = 5.0f;       // 攻撃力
+    public float HP_2P = 100.0f;               // HP
+    public float attack_cooltime = 60.0f;    // 攻撃クールタイム
+    public bool canattack = true;
+    public bool isThrown = false;
+    bool goattack_2P;                  //攻撃開始フラグ    
     public float Max_attack_cooltime = 300.0f;
-    public float stan_cooltime = 300.0f;
-    public float current_stan_cooltime;
     bool normal = false;
     public bool strong = false;
-    public float strong_cooltime = 300.0f;
-    public bool isThrown = false;
+
 
     [Header("ダッシュ設定")]
     public float dashSpeed = 6.0f;             // ダッシュ時の移動速度
     public float doubleTapThreshold = 0.3f;    // 連打を許容する時間（秒）
     private float currentSpeed;                // 現在の適用速度
-    private bool gofry = false;
-    public float I_can_fry = 500.0f;
-    public float frying_spped = 5.0f;
+    public bool isGrabSlowed = false;          // 掴み中かどうか
+    public float grabSlowAmount = 2.5f;        // 掴み中の速度低下量
     private bool isDashing = false;            // ダッシュ中フラグ
     private float lastDTime = 0f;              // Dキーの前回タップ時間
     private float lastATime = 0f;              // Aキーの前回タップ時間
-    private float lastUpTime = 0f;              // Wキーの前回タップ時間
     private KeyCode activeDashKey = KeyCode.None; // ダッシュを維持しているキー
 
     [Header("成長タイマー設定")]
-    public float growthTimer = 60.0f; // 成長までの時間
-    private bool hasGrown = false; // すでに成長したかどうかのフラグ
+    public float growthTimer = 6.0f;          // 成長までの時間
+    private bool hasGrown = false;             //すでに成長したかどうかのフラグ
 
     [Header("ノックバック・スタン設定")]
     public bool isStopped = false;             // スタン中フラグ
+    public bool isInvincible = false;          // 無敵時間フラグ
 
     [Header("ノックバック設定")]
     public float knockbackForce = 7.0f; // ノックバックの左右への強さ
@@ -61,27 +57,26 @@ public class Player2PController_kumo : MonoBehaviour
     [SerializeField] private float diveKnockbackForceY = 8f;   // 上方向の吹き飛び力
     [SerializeField] private float diveStunDuration = 1.0f;    // 着地後の硬直時間
 
-    //クモの糸による速度低下
-    private Coroutine slowCoroutine;
-    private float slowMultiplier = 1.0f;
+    [Header("糸移動設定")]
+    public WebMove_2P webMove;
+    private float lastWTime = 0f;
+    public float doubleTapTime = 0.3f;
 
-    // クモの糸で引き寄せられているか
-    private bool isBeingWebPulled = false;
+    // 継続ダメージ用の管理変数
+    private Coroutine dotCoroutine;
 
     [SerializeField] private InputAction _inputAction;
 
-    public attack_2P attack_stun;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        //Rigitbody2Dをとってくる
+        // Rigidbody2Dをとってくる
         rbody = this.GetComponent<Rigidbody2D>();
+        anim = GetComponent<Animator>();
         goattack_2P = false;
         canattack = false;
         currentSpeed = speed; // 初期速度は通常速度
         attack_cooltime = Max_attack_cooltime;
 
-        current_stan_cooltime = stan_cooltime;
     }
 
     // Update is called once per frame
@@ -93,45 +88,27 @@ public class Player2PController_kumo : MonoBehaviour
             return;
         }
 
-        // --- 操作不能の時は以下の入力処理をすべてスキップ ---
-        if (isStopped) return;
-
-        // タイマー処理
+        // CharacterManagerがSetActive(false)にしている間は、このUpdate自体が実行されないため自動的にタイマーが止まります
         if (!hasGrown)
         {
-            growthTimer -= Time.deltaTime;
+            growthTimer -= Time.deltaTime; // 毎フレーム時間を引いていく
             if (growthTimer <= 0f)
             {
                 growth();
             }
         }
 
-        if (attack_2P.canstun)
-        {
-            isStopped = true;
-        }
-
         if (attack_cooltime > 0)
         {
             attack_cooltime--;
-            // Debug.Log("attackNG");
+
         }
         else
         {
             attack_cooltime = 0;
-            // Debug.Log("attackOK");
+
         }
 
-        if (isStopped == true)
-        {
-            current_stan_cooltime--;
-        }
-        if (current_stan_cooltime < 0)
-        {
-            isStopped = false;
-
-            current_stan_cooltime = stan_cooltime;
-        }
 
         //地上判定
         onGround = Physics2D.CircleCast(transform.position, //発射位置
@@ -140,55 +117,79 @@ public class Player2PController_kumo : MonoBehaviour
                                         0.0f,               //発射距離
                                         groundLayer);            //検出するレイヤー
 
-        if (isStopped == true)
+        // 操作不能中は以下の入力処理を行わない
+        if (isStopped)
         {
             axisH = 0f;
             return;
         }
 
-        if (Input.GetKey(KeyCode.UpArrow))
+        // --- Wキー2回押しで糸移動 ---
+        if (Input.GetKeyDown(KeyCode.UpArrow))
         {
-            goJump = true;   //ジャンプフラグを立てる
+            if (Time.time - lastWTime <= doubleTapTime)
+            {
+                if (webMove != null)
+                {
+                    webMove.StartWebMove();
+                }
+            }
+
+            lastWTime = Time.time;
         }
 
-
-
+        // --- ダッシュの入力チェック ---
         HandleDashInput();
-
-        //水平方向の入力をチェックする
+        // A,Dの入力をチェックする
         if (Input.GetKey(KeyCode.LeftArrow))
         {
             axisH = -1.0f;
+            anim.SetBool("Walk", axisH != 0.0f);
         }
         else if (Input.GetKey(KeyCode.RightArrow))
         {
             axisH = 1.0f;
+            anim.SetBool("Walk", axisH != 0.0f);
         }
         else
         {
             axisH = 0.0f;
+            anim.SetBool("Walk", false);
         }
 
-        Vector3 currentScale = transform.localScale;
-        if (axisH > 0.0f)
+        //向き変更時にサイズがリセットされないように現在のスケールを維持
+        // 糸を接続していないときだけ向きを変更する
+        if (webMove == null || !webMove.IsWebMoving())
         {
-            //右移動
-            //Debug.Log("右移動");
-            transform.localScale = new Vector2(1, 1);//左右反転
-            transform.localScale = new Vector3(-Mathf.Abs(currentScale.x), currentScale.y, currentScale.z);
-        }
-        else if (axisH < 0.0f)
-        {
-            //右移動
-            // Debug.Log("左移動");
-            transform.localScale = new Vector2(-1, 1);//左右反転
-            transform.localScale = new Vector3(Mathf.Abs(currentScale.x), currentScale.y, currentScale.z);
+            // 向き変更時にサイズがリセットされないように現在のスケールを維持
+            Vector3 currentScale = transform.localScale;
+
+            if (axisH > 0.0f)
+            {
+                // 右移動
+                transform.localScale = new Vector3(
+                    -Mathf.Abs(currentScale.x),
+                    currentScale.y,
+                    currentScale.z
+                );
+            }
+            else if (axisH < 0.0f)
+            {
+                // 左移動
+                transform.localScale = new Vector3(
+                    Mathf.Abs(currentScale.x),
+                    currentScale.y,
+                    currentScale.z
+                );
+            }
         }
 
+        //攻撃（S）の入力チェック
         if (Input.GetKeyDown(KeyCode.DownArrow) && attack_cooltime == 0)
         {
             canattack = true;
             attack_cooltime = Max_attack_cooltime;
+
 
             if (canattack == true)
             {
@@ -197,7 +198,7 @@ public class Player2PController_kumo : MonoBehaviour
                 goattack_2P = true;
                 //Debug.Log("true");
                 canattack = false;
-
+                anim.SetBool("attack", goattack_2P == true);
 
             }
         }
@@ -212,33 +213,50 @@ public class Player2PController_kumo : MonoBehaviour
             canattack = false;
             goattack_2P = false;
         }
+
+        if (goattack_2P == false)
+        {
+            anim.SetBool("attack", false);
+        }
     }
 
     void FixedUpdate()
     {
-        // もしゲームが開始されていなければ、これ以降の移動処理を実行しない
-        if (countdownScript != null && !countdownScript.isGameActive)
+        // 糸移動中は通常の移動処理を行わない
+        if (webMove != null && webMove.IsWebMoving())
         {
             return;
+        }
+
+        // 操作不能中は移動しない
+        if (isStopped) return;
+
+        if (onGround || axisH != 0)
+        {
+            rbody.linearVelocity =
+                new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
         }
 
         if (onGround || axisH != 0)  //地面の上or速度が0ではない
         {
             //速度を更新する
-            if(!isThrown)
-            rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
+            if (!isThrown)
+            {
+                rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
+            }
         }
 
         if (onGround && goJump)      //地面の上でジャンプキーが押された
         {
+
             //ジャンプさせる
             Vector2 jumpPw = new Vector2(0, jump);          //ジャンプさせるベクトルを作る
             rbody.AddForce(jumpPw, ForceMode2D.Impulse);    //瞬間的な力を加える
-            goJump = false;                                 //ジャンプフラグを下す
+            goJump = false;                                 //ジャンプフラグを下す 
+
         }
     }
 
-    //長押し、短押し設定
     private void OnEnable()
     {
         // performedコールバックを登録
@@ -265,14 +283,16 @@ public class Player2PController_kumo : MonoBehaviour
         {
             case TapInteraction:
                 // TapInteractionの場合は短押し
-                //Debug.Log("短押しされたよ！");
+                Debug.Log("短押しされたよ！");
                 normal = true;
                 break;
 
             case HoldInteraction:
                 // HoldInteractionの場合は長押し
-                //Debug.Log("長押しされたよ！");
+                Debug.Log("長押しされたよ！");
+
                 strong = true;
+
                 break;
         }
     }
@@ -287,8 +307,8 @@ public class Player2PController_kumo : MonoBehaviour
             {
                 isDashing = false;
                 activeDashKey = KeyCode.None;
-                currentSpeed = speed;
-                //Debug.Log("通常移動に戻りました");
+                UpdateCurrentSpeed();
+                Debug.Log("通常移動に戻りました");
             }
         }
         else
@@ -299,10 +319,9 @@ public class Player2PController_kumo : MonoBehaviour
                 if (Time.time - lastDTime <= doubleTapThreshold)
                 {
                     isDashing = true;
-                    activeDashKey = KeyCode.None; // 直後のバグ防止に一旦クリア
                     activeDashKey = KeyCode.LeftArrow;
-                    currentSpeed = dashSpeed;
-                    //Debug.Log("右ダッシュ開始！");
+                    UpdateCurrentSpeed();
+                    Debug.Log("右ダッシュ開始！");
                 }
                 lastDTime = Time.time;
             }
@@ -313,15 +332,61 @@ public class Player2PController_kumo : MonoBehaviour
                 if (Time.time - lastATime <= doubleTapThreshold)
                 {
                     isDashing = true;
-                    activeDashKey = KeyCode.None;
                     activeDashKey = KeyCode.RightArrow;
-                    currentSpeed = dashSpeed;
-                    //Debug.Log("左ダッシュ開始！");
+                    UpdateCurrentSpeed();
+                    Debug.Log("左ダッシュ開始！");
                 }
                 lastATime = Time.time;
             }
+        }
+    }
+
+    // OnDisableで消した（非アクティブになった）ときに反応する
+    //void OnDisable()
+    //{
+    //    // ダッシュ状態を完全にリセット
+    //    isDashing = false;
+    //    activeDashKey = KeyCode.None;
+    //    UpdateCurrentSpeed();
+    //    Debug.Log("通常移動に戻りました");
+    //}
+
+    void growth()
+    {
+        hasGrown = true; // 成長フラグを立てて、何度も大きくならないようにする
+        Debug.Log("成長！でかくなります");
+
+        //現在の左右の向きを維持したまま、サイズだけでかくする
+        float directionX = Mathf.Sign(transform.localScale.x); // 現在の向き（1か-1）を取得
+        transform.localScale = new Vector3(1.5f * directionX, 1.5f, 1.5f);
+    }
 
 
+    // 移動速度を更新する
+    public void SetMoveSpeed(float newSpeed)
+    {
+        speed = newSpeed;
+        UpdateCurrentSpeed();
+    }
+
+    // 現在の状態に合わせて移動速度を更新する
+    private void UpdateCurrentSpeed()
+    {
+        float baseSpeed = isDashing ? dashSpeed : speed;
+
+        if (isGrabSlowed)
+        {
+            baseSpeed = Mathf.Max(0f, baseSpeed - grabSlowAmount);
+        }
+    }
+
+    public WebAttack_3P webAttack;
+
+    public void OnWebAttackInputHeld()
+    {
+        if (webAttack != null)
+        {
+            webAttack.ShootWeb();
         }
     }
 
@@ -334,7 +399,8 @@ public class Player2PController_kumo : MonoBehaviour
 
         PlayerController p1Script = this.gameObject.GetComponent<PlayerController>();
 
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && goattack_2P == true)
+
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && goattack_2P == true && normal == true)
         {
 
 
@@ -343,70 +409,42 @@ public class Player2PController_kumo : MonoBehaviour
                 if (collision.TryGetComponent<attack_1P>(out var ToDamage))
                 {
                     ToDamage.ToDamage_1P(attack_powar);
-                    //Debug.Log("ダメージ成功");
+                    Debug.Log("ダメージ成功a");
 
                     goattack_2P = false;
                     normal = false;
                 }
-            }
-
-            else if (strong == true && hasGrown == true)
-            {
-                if (collision.TryGetComponent<attack_1P>(out var ToDamage))
-                {
-                    ToDamage.ToDamage_1P_strong(attack_powar);
-                    //Debug.Log("ダメージ成功");
-
-                    goattack_2P = false;
-                    strong = false;
-                }
-
             }
             else if (normal == true && hasGrown == false)
             {
                 if (collision.TryGetComponent<attack_1P>(out var ToDamage))
                 {
                     ToDamage.ToDamage_1P_baby(attack_powar);
-                    //Debug.Log("ダメージ成功");
+                    Debug.Log("ダメージ成功");
                     // play_SE.PlayOneShot(normal_SE);
                     goattack_2P = false;
                     normal = false;
+                    //Debug.Log("omaeyowai");
                 }
             }
-            else if (strong == true && hasGrown == false)
+
+
+
+            else
             {
-                if (collision.TryGetComponent<attack_1P>(out var ToDamage))
-                {
-                    ToDamage.ToDamage_1P_strong_baby(attack_powar);
-                    //Debug.Log("ダメージ成功");
-                    // play_SE.PlayOneShot(strong_SE);
-                    goattack_2P = false;
-                    strong = false;
-                }
+
+                goattack_2P = false;
+
+                //Debug.Log("敵が見つかりませんでした。");
             }
+            // --- ノックバック処理は確率に関係なく毎回行う場合 ---
+            float directionX = collision.transform.position.x - transform.position.x;
+            float knockbackDirection = directionX > 0 ? 1f : -1f;
 
+            if (p1Script != null)
+
+                p1Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
         }
-        else
-        {
-
-            goattack_2P = false;
-
-            //Debug.Log("敵が見つかりませんでした。");
-        }
-
-        // --- ノックバック処理は確率に関係なく毎回行う場合 ---
-        float directionX = collision.transform.position.x - transform.position.x;
-        float knockbackDirection = directionX > 0 ? 1f : -1f;
-
-        if (p1Script != null)
-
-            p1Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
-    }
-    void growth()
-    {
-        hasGrown = true;
-        float directionX = Mathf.Sign(transform.localScale.x);
-        transform.localScale = new Vector3(1.2f * directionX, 1.2f, 1.2f);
     }
 
     public void ApplyDiveHitKnockback(float directionX)
@@ -448,17 +486,4 @@ public class Player2PController_kumo : MonoBehaviour
         isStopped = false;
         Debug.Log("2P：スタンから復帰しました");
     }
-
-
-    public void SetWebPulled(bool pulled)
-    {
-        isBeingWebPulled = pulled;
-
-        // 引き寄せ開始時にジャンプ入力をリセット
-        if (pulled)
-        {
-            goJump = false;
-        }
-    }
-
 }

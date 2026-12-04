@@ -10,6 +10,7 @@ public class Player2PController : MonoBehaviour
 {
     [SerializeField] private Countdown countdownScript;
     Rigidbody2D rbody;          //Rigidbody2D型の変数
+    Animator anim;
     float axisH = 0.0f;         //入力
     public float speed = 3.0f;  //移動速度
     public float jump = 9.0f;   //ジャンプ力
@@ -80,7 +81,13 @@ public class Player2PController : MonoBehaviour
     [SerializeField] private float diveKnockbackForceY = 8f;   // 上方向の吹き飛び力
     [SerializeField] private float diveStunDuration = 1.0f;    // 着地後の硬直時間
 
+    //SE
+    public AudioClip normal_SE;
+    public AudioClip strong_SE;
 
+    public AudioClip Stomp_SE;
+
+    AudioSource play_SE;
     [SerializeField] private InputAction _inputAction;
 
     public attack_2P attack_stun;
@@ -90,11 +97,14 @@ public class Player2PController : MonoBehaviour
     {
         //Rigitbody2Dをとってくる
         rbody = this.GetComponent<Rigidbody2D>();
+        play_SE = GetComponent<AudioSource>();
+        anim = GetComponent<Animator>();
+
         goattack_2P = false;
         canattack = false;
         currentSpeed = speed; // 初期速度は通常速度
         attack_cooltime = Max_attack_cooltime;
-      
+
 
         current_stan_cooltime = stan_cooltime;
 
@@ -109,7 +119,7 @@ public class Player2PController : MonoBehaviour
             return;
         }
 
-      
+
 
         // タイマー処理
         if (!hasGrown)
@@ -121,7 +131,7 @@ public class Player2PController : MonoBehaviour
             }
         }
 
-       if(attack_2P.canstun)
+        if (attack_2P.canstun)
         {
             isStopped = true;
         }
@@ -151,7 +161,7 @@ public class Player2PController : MonoBehaviour
         if (current_stan_cooltime < 0)
         {
             isStopped = false;
-            
+
             current_stan_cooltime = stan_cooltime;
         }
 
@@ -179,6 +189,7 @@ public class Player2PController : MonoBehaviour
         if (Input.GetKey(KeyCode.UpArrow))
         {
             goJump = true;   //ジャンプフラグを立てる
+            anim.SetBool("fly", goJump == true);
         }
 
         if (gofry == true && I_can_fry != 0)
@@ -197,14 +208,17 @@ public class Player2PController : MonoBehaviour
         if (Input.GetKey(KeyCode.LeftArrow))
         {
             axisH = -1.0f;
+            anim.SetBool("Walk", axisH != 0.0f);
         }
         else if (Input.GetKey(KeyCode.RightArrow))
         {
             axisH = 1.0f;
+            anim.SetBool("Walk", axisH != 0.0f);
         }
         else
         {
             axisH = 0.0f;
+            anim.SetBool("Walk", false);
         }
 
         Vector3 currentScale = transform.localScale;
@@ -235,7 +249,7 @@ public class Player2PController : MonoBehaviour
                 goattack_2P = true;
                 //Debug.Log("true");
                 canattack = false;
-
+                anim.SetBool("attack", goattack_2P == true);
 
             }
         }
@@ -245,13 +259,26 @@ public class Player2PController : MonoBehaviour
 
         }
 
-        if (attack_cooltime == Max_attack_cooltime - 5)
+        if (attack_cooltime == Max_attack_cooltime - 100)
         {
             canattack = false;
             goattack_2P = false;
         }
 
+        if (onGround == false)
+        {
+            anim.SetBool("fly", onGround == false);
+        }
 
+        if (goattack_2P == false)
+        {
+            anim.SetBool("attack", false);
+        }
+
+        if (gofry == true || !onGround)
+        {
+            anim.SetBool("attack", false);
+        }
     }
 
     void FixedUpdate()
@@ -275,12 +302,13 @@ public class Player2PController : MonoBehaviour
         if (onGround || axisH != 0)  //地面の上or速度が0ではない
         {
             //速度を更新する
-            if(!isThrown)
-            rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
+            if (!isThrown)
+                rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
         }
         if (onGround)
         {
             gofry = false;
+            anim.SetBool("fly", false);
         }
         if (onGround && goJump)      //地面の上でジャンプキーが押された
         {
@@ -288,6 +316,7 @@ public class Player2PController : MonoBehaviour
             Vector2 jumpPw = new Vector2(0, jump);          //ジャンプさせるベクトルを作る
             rbody.AddForce(jumpPw, ForceMode2D.Impulse);    //瞬間的な力を加える
             goJump = false;                                 //ジャンプフラグを下す
+            anim.SetBool("fly", false);
         }
     }
 
@@ -413,6 +442,7 @@ public class Player2PController : MonoBehaviour
                     else
                     {
                         gofry = true;
+                        anim.SetBool("fly", gofry == true);
                     }
                     //Debug.Log("飛行開始！");
                 }
@@ -440,7 +470,7 @@ public class Player2PController : MonoBehaviour
                 {
                     ToDamage.ToDamage_1P(attack_powar);
                     //Debug.Log("ダメージ成功a");
-
+                    play_SE.PlayOneShot(normal_SE);
                     goattack_2P = false;
                     normal = false;
                 }
@@ -452,7 +482,7 @@ public class Player2PController : MonoBehaviour
                     ToDamage.ToStun_1P(true);
                     ToDamage.ToDamage_1P_baby(attack_powar);
                     //Debug.Log("ダメージ成功");
-                    // play_SE.PlayOneShot(normal_SE);
+                    play_SE.PlayOneShot(normal_SE);
                     goattack_2P = false;
                     normal = false;
                     //Debug.Log("omaeyowai");
@@ -465,60 +495,60 @@ public class Player2PController : MonoBehaviour
 
             //Debug.Log("敵が見つかりませんでした。");
         }
-        
-            if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && strong == true)
-            {
 
-                
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && strong == true)
+        {
 
-            
+
+
+
 
             if (hasGrown == true)
+            {
+                if (collision.TryGetComponent<attack_1P>(out var ToDamage))
                 {
-                    if (collision.TryGetComponent<attack_1P>(out var ToDamage))
-                    {
                     ToDamage.ToStun_1P(true);
                     ToDamage.ToDamage_1P_strong(attack_powar);
-                        //Debug.Log("ダメージ成功");
+                    //Debug.Log("ダメージ成功");
 
-                        goattack_2P = false;
-                        strong = false;
-                    }
-
+                    goattack_2P = false;
+                    strong = false;
                 }
 
-                else if (strong == true && hasGrown == false)
+            }
+
+            else if (strong == true && hasGrown == false)
+            {
+
+
+                if (collision.TryGetComponent<attack_1P>(out var ToDamage))
                 {
-
-
-                    if (collision.TryGetComponent<attack_1P>(out var ToDamage))
-                    {
-                        ToDamage.ToStun_1P(true);
-                        ToDamage.ToDamage_1P_strong_baby(attack_powar);
-                        //Debug.Log("ダメージ成功");
-                        // play_SE.PlayOneShot(strong_SE);
-                        goattack_2P = false;
-                        strong = false;
-                    }
+                    ToDamage.ToStun_1P(true);
+                    ToDamage.ToDamage_1P_strong_baby(attack_powar);
+                    //Debug.Log("ダメージ成功");
+                    // play_SE.PlayOneShot(strong_SE);
+                    goattack_2P = false;
+                    strong = false;
                 }
+            }
 
             // --- ノックバック処理は確率に関係なく毎回行う場合 ---
             float directionX = collision.transform.position.x - transform.position.x;
             float knockbackDirection = directionX > 0 ? 1f : -1f;
 
-            if(p1Script != null) 
-            p1Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
+            if (p1Script != null)
+                p1Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
         }
 
-        
+
     }
 
-        void growth()
-        {
-            hasGrown = true;
-            float directionX = Mathf.Sign(transform.localScale.x);
-            transform.localScale = new Vector3(1.2f * directionX, 1.2f, 1.2f);
-        }
+    void growth()
+    {
+        hasGrown = true;
+        float directionX = Mathf.Sign(transform.localScale.x);
+        transform.localScale = new Vector3(1.2f * directionX, 1.2f, 1.2f);
+    }
 
     // 2Pから呼び出されるノックバックの受付メソッド
     public void ApplyKnockback(float directionX, float forceX, float forceY, float duration, float stunDur, float invincDur)
@@ -599,7 +629,7 @@ public class Player2PController : MonoBehaviour
                 // 踏みつけ成功時に2PのHPを減らす処理
                 Debug.Log("踏みつけ成功");
             }
-            else if(p1Script_kama != null)
+            else if (p1Script_kama != null)
             {
                 // 1Pの向き（currentDirX）と同じ方向へ2Pを吹き飛ばす
                 float launchDirection = currentDirX;
@@ -702,7 +732,7 @@ public class Player2PController : MonoBehaviour
             goattack_2P = true;
             Debug.Log("地上通常攻撃");
         }
-        else if(gofry == true)
+        else if (gofry == true)
         {
             // 空中にいるときは、Wキーが押されていても無視して落下攻撃を発動
             isDiving = true;

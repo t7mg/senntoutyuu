@@ -13,6 +13,7 @@ public class PlayerController : MonoBehaviour
 {
     [SerializeField] private Countdown countdownScript;
     Rigidbody2D rbody;          //Rigidbody2D型の変数
+    Animator anim;
     float axisH = 0.0f;         //入力
     public float speed = 3.0f;  //移動速度
     public float jump = 9.0f;   //ジャンプ力
@@ -68,7 +69,7 @@ public class PlayerController : MonoBehaviour
     public bool isStopped = false;             // スタン中フラグ
     public bool isInvincible = false;          // 無敵時間フラグ
     private bool hasLandedDuringKnockback = false; // ノックバック中の着地フラグ
-    
+
 
     [Header("落下攻撃設定")]
     public float diveSpeedX = 8.0f;            // 落下攻撃の横突進速度
@@ -88,7 +89,10 @@ public class PlayerController : MonoBehaviour
 
     //SE
     public AudioClip normal_SE;
-    //public AudioClip strong_SE;
+    public AudioClip strong_SE;
+
+    public AudioClip Stomp_SE;
+
 
     AudioSource play_SE;
 
@@ -99,7 +103,7 @@ public class PlayerController : MonoBehaviour
     {
         //Rigitbody2Dをとってくる
         rbody = this.GetComponent<Rigidbody2D>();
-
+        anim = GetComponent<Animator>();
         play_SE = GetComponent<AudioSource>();
 
         goattack_1P = false;
@@ -126,7 +130,7 @@ public class PlayerController : MonoBehaviour
             Notbattle = false;
         }
 
-        
+
 
 
         // タイマー処理
@@ -147,12 +151,12 @@ public class PlayerController : MonoBehaviour
         if (attack_cooltime > 0)
         {
             attack_cooltime--;
-            
+
         }
         else
         {
             attack_cooltime = 0;
-            
+
         }
 
         if (I_can_fry < 500.0f && gofry == false)
@@ -197,16 +201,17 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKey(KeyCode.W))                    //キャラクターをジャンプさせる
         {
             goJump = true;   //ジャンプフラグを立てる
+            anim.SetBool("fly", onGround == false);
         }
 
-        if(gofry == true && I_can_fry != 0)
+        if (gofry == true && I_can_fry != 0)
         {
             rbody.linearVelocity = new Vector2(rbody.linearVelocity.x, frying_spped);
-            if(I_can_fry >= 0)
-            I_can_fry--;
+            if (I_can_fry >= 0)
+                I_can_fry--;
         }
 
-        
+
 
         // 落下攻撃中はこれ以降のダッシュや移動入力をスキップ
         if (isDiving) return;
@@ -214,21 +219,24 @@ public class PlayerController : MonoBehaviour
         HandleDashInput();
 
 
-        
-            //A,Dの入力をチェックする
-            if (Input.GetKey(KeyCode.A))
-            {
-                axisH = -1.0f;
-            }
-            else if (Input.GetKey(KeyCode.D))
-            {
-                axisH = 1.0f;
-            }
-            else
-            {
-                axisH = 0.0f;
-            }
-        
+
+        //A,Dの入力をチェックする
+        if (Input.GetKey(KeyCode.A))
+        {
+            axisH = -1.0f;
+            anim.SetBool("Walk", axisH != 0.0f);
+        }
+        else if (Input.GetKey(KeyCode.D))
+        {
+            axisH = 1.0f;
+            anim.SetBool("Walk", axisH != 0.0f);
+        }
+        else
+        {
+            axisH = 0.0f;
+            anim.SetBool("Walk", false);
+        }
+
 
         Vector3 currentScale = transform.localScale;
         if (axisH < 0.0f)
@@ -260,36 +268,51 @@ public class PlayerController : MonoBehaviour
                 goattack_1P = true;
                 //Debug.Log("true");
                 canattack = false;
-
+                anim.SetBool("attack", goattack_1P == true);
 
             }
         }
         else
         {
             canattack = false;
-            
+
         }
 
-        
-       
 
-        if (attack_cooltime == Max_attack_cooltime - 5)
+
+
+        if (attack_cooltime == Max_attack_cooltime - 100)
         {
             canattack = false;
             goattack_1P = false;
         }
 
-        if(currentstrong_cooltime <= 0)
+        if (currentstrong_cooltime <= 0)
         {
             strong = false;
             CanStun = false;
             currentstrong_cooltime = strong_cooltime;
         }
+
+        if (onGround == false)
+        {
+            anim.SetBool("fly", onGround == false);
+        }
+
+        if (goattack_1P == false)
+        {
+            anim.SetBool("attack", false);
+        }
+
+        if(gofry == true || !onGround)
+        {
+            anim.SetBool("attack", false);
+        }
     }
 
     void FixedUpdate()
     {
-      
+
 
 
         // もしゲームが開始されていなければ、これ以降の移動処理を実行しない
@@ -318,10 +341,11 @@ public class PlayerController : MonoBehaviour
                 rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
             }
         }
-        
+
         if (onGround)
         {
             gofry = false;
+            anim.SetBool("fly", false);
         }
         if (onGround && goJump)      //地面の上でジャンプキーが押された
         {
@@ -330,9 +354,10 @@ public class PlayerController : MonoBehaviour
             Vector2 jumpPw = new Vector2(0, jump);          //ジャンプさせるベクトルを作る
             rbody.AddForce(jumpPw, ForceMode2D.Impulse);    //瞬間的な力を加える
             goJump = false;                                 //ジャンプフラグを下す 
+            anim.SetBool("fly", false);
         }
-        
-       
+
+
     }
 
     // 落下攻撃の着地＆硬直コルーチン
@@ -387,14 +412,15 @@ public class PlayerController : MonoBehaviour
                 // TapInteractionの場合は短押し
                 //Debug.Log("短押しされたよ！");
                 normal = true;
+
                 break;
 
             case HoldInteraction:
                 // HoldInteractionの場合は長押し
                 //Debug.Log("長押しされたよ！");
-                
+
                 strong = true;
-               
+
                 break;
         }
     }
@@ -454,23 +480,24 @@ public class PlayerController : MonoBehaviour
                     isDashing = true;
                     activeDashKey = KeyCode.None;
                     activeDashKey = KeyCode.W;
-                    
-                    if(gofry == true)
+
+                    if (gofry == true)
                     {
                         gofry = false;
                     }
                     else
                     {
                         gofry = true;
+                        anim.SetBool("fly", gofry == true);
                     }
-                        //Debug.Log("飛行開始！");
+                    //Debug.Log("飛行開始！");
                 }
                 lastWTime = Time.time;
             }
         }
     }
 
- 
+
 
     private void OnTriggerStay2D(Collider2D collision)
     {
@@ -484,7 +511,7 @@ public class PlayerController : MonoBehaviour
 
         if (collision.gameObject.layer == LayerMask.NameToLayer("Player_2") && goattack_1P == true && normal == true && Stomp == false)
         {
-            
+
 
             if (hasGrown == true)
             {
@@ -493,6 +520,7 @@ public class PlayerController : MonoBehaviour
                     ToDamage.ToDamage_2P(attack_powar);
                     //Debug.Log("ダメージ成功");
                     play_SE.PlayOneShot(normal_SE);
+
                     goattack_1P = false;
                     normal = false;
                 }
@@ -501,22 +529,23 @@ public class PlayerController : MonoBehaviour
             {
                 if (collision.TryGetComponent<attack_2P>(out var ToDamage))
                 {
-                   
+
                     ToDamage.ToDamage_2P_baby(attack_powar);
                     //Debug.Log("ダメージ成功");
                     play_SE.PlayOneShot(normal_SE);
+
                     goattack_1P = false;
                     normal = false;
                 }
             }
-            
+
 
 
         }
         else
         {
             goattack_1P = false;
-            
+
             //Debug.Log("敵が見つかりませんでした。");
         }
 
@@ -531,7 +560,8 @@ public class PlayerController : MonoBehaviour
                     ToDamage.ToStun_2P(true);
                     ToDamage.ToDamage_2P_strong(attack_powar);
                     //Debug.Log("ダメージ成功");
-                    // play_SE.PlayOneShot(strong_SE);
+                    play_SE.PlayOneShot(strong_SE);
+
                     goattack_1P = false;
                     strong = false;
                 }
@@ -543,7 +573,8 @@ public class PlayerController : MonoBehaviour
                     ToDamage.ToStun_2P(true);
                     ToDamage.ToDamage_2P_strong_baby(attack_powar);
                     Debug.Log("ダメージ成功");
-                    // play_SE.PlayOneShot(strong_SE);
+                    play_SE.PlayOneShot(strong_SE);
+
                     goattack_1P = false;
                     strong = false;
 
@@ -563,7 +594,9 @@ public class PlayerController : MonoBehaviour
             {
                 Debug.Log("踏みつけ攻撃成功");
                 ToDamage.ToDamage_2P(attack_powar);
+                play_SE.PlayOneShot(Stomp_SE);
                 Stomp = false;
+
             }
         }
 
@@ -637,7 +670,7 @@ public class PlayerController : MonoBehaviour
     // ノックバック中の着地検知
     private void OnCollisionEnter2D(Collision2D other)
     {
-  
+
 
         //落下攻撃中に敵当たった場合
         if (isDiving && (other.gameObject.CompareTag("2P") || other.gameObject.layer == LayerMask.NameToLayer("Player_2")))
@@ -662,7 +695,7 @@ public class PlayerController : MonoBehaviour
                 // 踏みつけ成功時に2PのHPを減らす処理
                 Stomp = true;
             }
-            else if(p2Script_kama  != null)
+            else if (p2Script_kama != null)
             {
                 // 1Pの向き（currentDirX）と同じ方向へ2Pを吹き飛ばす
                 float launchDirection = currentDirX;
@@ -758,14 +791,14 @@ public class PlayerController : MonoBehaviour
             goattack_1P = true;
             Debug.Log("地上通常攻撃");
         }
-        else if(gofry == true)
+        else if (gofry == true)
         {
             // 空中にいるときは、Wキーが押されていても無視して落下攻撃を発動
             isDiving = true;
             isStopped = true; // 落下中は通常の左右移動やジャンプを受け付けない
             gofry = false;
             goJump = false;   // 空中でのジャンプ予約を強制クリア
-            
+
             Debug.Log("空中落下攻撃");
         }
     }

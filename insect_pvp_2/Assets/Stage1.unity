@@ -147,8 +147,8 @@ Transform:
   m_GameObject: {fileID: 8566692}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: 3.644, y: 5.464, z: 0}
+  m_LocalScale: {x: 2.2863839, y: 4.01472, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 589729413}
@@ -294,8 +294,8 @@ Transform:
   m_GameObject: {fileID: 54716429}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.8000002, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: -3.6000004, y: -1.5999999, z: 0}
+  m_LocalScale: {x: 3, y: 5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1790061399}
@@ -427,10 +427,10 @@ GameObject:
   - component: {fileID: 98195140}
   - component: {fileID: 98195139}
   - component: {fileID: 98195144}
-  - component: {fileID: 98195147}
   - component: {fileID: 98195146}
   - component: {fileID: 98195145}
   - component: {fileID: 98195148}
+  - component: {fileID: 98195149}
   m_Layer: 10
   m_Name: kumo - 1P
   m_TagString: 1P
@@ -445,7 +445,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 98195138}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a63c8f3037db8d47b7aaaa75f8d3faa, type: 3}
   m_Name: 
@@ -456,20 +456,22 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
+  goJump: 0
+  onGround: 0
   attack_powar: 5
+  HP_1P: 100
   attack_cooltime: 0
+  canattack: 0
+  isThrown: 0
   Max_attack_cooltime: 100
   strong: 0
-  strong_cooltime: 300
-  stan_cooltime: 300
-  current_stan_cooltime: 0
-  isThrown: 0
   dashSpeed: 6
   doubleTapThreshold: 0.3
-  I_can_fry: 500
-  frying_spped: 5
+  isGrabSlowed: 0
+  grabSlowAmount: 2.5
   growthTimer: 60
   isStopped: 0
+  isInvincible: 0
   knockbackForce: 7
   knockbackUpForce: 3
   knockbackDuration: 0.4
@@ -478,6 +480,8 @@ MonoBehaviour:
   diveKnockbackForceX: 5
   diveKnockbackForceY: 8
   diveStunDuration: 1
+  webMove: {fileID: 98195145}
+  doubleTapTime: 0.3
   _inputAction:
     m_Name: Input
     m_Type: 0
@@ -495,6 +499,7 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
+  webAttack: {fileID: 0}
 --- !u!50 &98195140
 Rigidbody2D:
   serializedVersion: 5
@@ -556,8 +561,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.5}
-  m_Size: {x: 3, y: 2}
+  m_Offset: {x: -0.5, y: 6}
+  m_Size: {x: 6, y: 2}
   m_Direction: 0
 --- !u!212 &98195142
 SpriteRenderer:
@@ -603,12 +608,12 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 2
-  m_Sprite: {fileID: 21300000, guid: c03a2b515136d4948bc39610d10c568b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 0eadc978b8cb8114eac8e5db0e6e8557, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 3, y: 3}
+  m_Size: {x: 12.8, y: 12.8}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -624,7 +629,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -7.5, y: -0.3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 455193088}
@@ -689,51 +694,6 @@ MonoBehaviour:
   webPrefab: {fileID: 1095337262160279481, guid: 6bfb5457de177564db7285fe1e4b3ae9, type: 3}
   shootPoint: {fileID: 1875631884}
   coolTime: 2
---- !u!114 &98195147
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 98195138}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 882234bcdb8060a4a9892af0cf5bcaa3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  countdownScript: {fileID: 112127007}
-  speed: 3
-  jump: 9
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 64
-  goJump: 0
-  onGround: 0
-  attack_powar: 5
-  HP_1P: 100
-  attack_cooltime: 60
-  canattack: 1
-  isThrown: 0
-  Max_attack_cooltime: 300
-  strong: 0
-  dashSpeed: 6
-  doubleTapThreshold: 0.3
-  isGrabSlowed: 0
-  grabSlowAmount: 2.5
-  growthTimer: 162.85
-  isStopped: 0
-  isInvincible: 0
-  knockbackForce: 7
-  knockbackUpForce: 3
-  knockbackDuration: 0.4
-  landStunDuration: 1
-  invincibleDuration: 3
-  diveKnockbackForceX: 5
-  diveKnockbackForceY: 8
-  diveStunDuration: 1
-  webMove: {fileID: 98195145}
-  doubleTapTime: 0.3
-  webAttack: {fileID: 98195146}
 --- !u!114 &98195148
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -763,6 +723,28 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
+--- !u!95 &98195149
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98195138}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: c89614cc81076174e80368912ca15b4a, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &112127006
 GameObject:
   m_ObjectHideFlags: 0
@@ -836,8 +818,8 @@ Transform:
   m_GameObject: {fileID: 191469011}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.5, y: 1.5, z: 0}
-  m_LocalScale: {x: 1, y: 2.82, z: 1}
+  m_LocalPosition: {x: -2.934, y: 5.61, z: 0}
+  m_LocalScale: {x: 1.2544597, y: 4.015399, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 245965295}
@@ -970,6 +952,7 @@ GameObject:
   - component: {fileID: 245965292}
   - component: {fileID: 245965296}
   - component: {fileID: 245965297}
+  - component: {fileID: 245965298}
   m_Layer: 11
   m_Name: kamakiri - 2P
   m_TagString: 2P
@@ -1038,8 +1021,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.5}
-  m_Size: {x: 3, y: 2}
+  m_Offset: {x: 0, y: 6}
+  m_Size: {x: 5, y: 2}
   m_Direction: 0
 --- !u!114 &245965292
 MonoBehaviour:
@@ -1101,6 +1084,8 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
+  normal_SE: {fileID: 0}
+  strong_SE: {fileID: 0}
   attack_stun: {fileID: 245965296}
 --- !u!212 &245965294
 SpriteRenderer:
@@ -1146,9 +1131,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: 21300000, guid: 122147bf5f70d3c4b99e81da4c913ee8, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 892aa1b376f56a541a6b37757a15f935, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 4, y: 3.35}
@@ -1167,7 +1152,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 7.5, y: -0.3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 875749983}
@@ -1203,6 +1188,28 @@ MonoBehaviour:
   atkbox2P_kama: {fileID: 245965288}
   getattackbox_Normal: {fileID: 0}
   getattackbox_Strong: {fileID: 0}
+--- !u!95 &245965298
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 245965288}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 9b1347b101935954fb917311136ad530, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &320448316
 GameObject:
   m_ObjectHideFlags: 0
@@ -1231,8 +1238,8 @@ Transform:
   m_GameObject: {fileID: 320448316}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: 3.89, y: 5.436, z: 0}
+  m_LocalScale: {x: 2.672022, y: 3.41553, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 871849807}
@@ -1540,8 +1547,8 @@ Transform:
   m_GameObject: {fileID: 372538310}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.33, y: 1.5, z: 0}
-  m_LocalScale: {x: 2.31, y: 2.82, z: 1}
+  m_LocalPosition: {x: 4.2373, y: 6.2415, z: 0}
+  m_LocalScale: {x: 3.7745397, y: 5.1325045, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 450947571}
@@ -1687,8 +1694,8 @@ Transform:
   m_GameObject: {fileID: 385786791}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5, z: 0}
-  m_LocalScale: {x: 3.5, y: 2, z: 1}
+  m_LocalPosition: {x: 0.027, y: 4.094, z: 0}
+  m_LocalScale: {x: 7.0578275, y: 1.53532, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 589729413}
@@ -1823,6 +1830,7 @@ GameObject:
   - component: {fileID: 386294919}
   - component: {fileID: 386294920}
   - component: {fileID: 386294921}
+  - component: {fileID: 386294922}
   m_Layer: 10
   m_Name: hati - 1P
   m_TagString: 1P
@@ -1977,8 +1985,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.5}
-  m_Size: {x: 3, y: 2}
+  m_Offset: {x: 0, y: 6}
+  m_Size: {x: 6, y: 2}
   m_Direction: 0
 --- !u!212 &386294917
 SpriteRenderer:
@@ -2024,9 +2032,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 2
-  m_Sprite: {fileID: 21300000, guid: c598e1bfd8ece294092e4917699604c3, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 349da0666e39e6c47b313d986638f876, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 1
+  m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 3.68, y: 4}
@@ -2045,7 +2053,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -7.5, y: -0.3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1035535657}
@@ -2110,6 +2118,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   MAX_HP_1P: 100
   _hpbarFill: {fileID: 0}
+--- !u!95 &386294922
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 386294912}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 38cb028a5e5f8764fa7ee83feb8654e5, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &450947569
 GameObject:
   m_ObjectHideFlags: 0
@@ -2128,7 +2158,6 @@ GameObject:
   - component: {fileID: 450947579}
   - component: {fileID: 450947581}
   - component: {fileID: 450947582}
-  - component: {fileID: 450947583}
   m_Layer: 10
   m_Name: kabutomusi_0
   m_TagString: 1P
@@ -2180,9 +2209,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: 21300000, guid: 586d434ed36802d4891382e32290edbc, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2f52b126ac5c2df46837e17a9ef5ae13, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 1
+  m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 4, y: 2.81}
@@ -2201,11 +2230,11 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -7.5, y: -0.3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1661682863}
   - {fileID: 372538311}
+  - {fileID: 1661682863}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &450947572
@@ -2269,8 +2298,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.5}
-  m_Size: {x: 3, y: 2}
+  m_Offset: {x: 0, y: 6}
+  m_Size: {x: 6, y: 2}
   m_Direction: 0
 --- !u!114 &450947576
 MonoBehaviour:
@@ -2438,6 +2467,8 @@ MonoBehaviour:
   diveKnockbackForceY: 8
   diveStunDuration: 1
   normal_SE: {fileID: 8300000, guid: b4f6de146f39f3b4f869da9db7ed9003, type: 3}
+  strong_SE: {fileID: 0}
+  Stomp_SE: {fileID: 0}
   attack_stun: {fileID: 450947576}
   _inputAction:
     m_Name: Input
@@ -2500,30 +2531,28 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
---- !u!114 &450947582
-MonoBehaviour:
+--- !u!95 &450947582
+Animator:
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 450947569}
   m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 53dd8ba6f059ef44693fa3c6d65eb0cf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &450947583
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 450947569}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 53dd8ba6f059ef44693fa3c6d65eb0cf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: bdc9458ca725c854abcdd719d4950698, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &455193087
 GameObject:
   m_ObjectHideFlags: 0
@@ -2552,8 +2581,8 @@ Transform:
   m_GameObject: {fileID: 455193087}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: 4, y: -1.5999999, z: 0}
+  m_LocalScale: {x: 3, y: 5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 98195143}
@@ -2699,8 +2728,8 @@ Transform:
   m_GameObject: {fileID: 495230493}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: -3.886, y: 5.789, z: 0}
+  m_LocalScale: {x: 2.8858867, y: 3.818644, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1660295289}
@@ -2833,6 +2862,7 @@ GameObject:
   - component: {fileID: 507386644}
   - component: {fileID: 507386647}
   - component: {fileID: 507386648}
+  - component: {fileID: 507386649}
   m_Layer: 10
   m_Name: kamakiri - 1P
   m_TagString: 1P
@@ -2901,8 +2931,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.5}
-  m_Size: {x: 3, y: 2}
+  m_Offset: {x: 0, y: 6}
+  m_Size: {x: 5, y: 2}
   m_Direction: 0
 --- !u!114 &507386644
 MonoBehaviour:
@@ -2948,6 +2978,8 @@ MonoBehaviour:
   diveKnockbackForceY: 8
   diveStunDuration: 1
   attack_stun: {fileID: 507386647}
+  normal_SE: {fileID: 0}
+  strong_SE: {fileID: 0}
   _inputAction:
     m_Name: Input
     m_Type: 0
@@ -3009,9 +3041,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: 21300000, guid: c62eaaac602971d40ab463fdabd1a135, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 892aa1b376f56a541a6b37757a15f935, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 1
+  m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 4, y: 3.35}
@@ -3030,7 +3062,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -7.5, y: -0.3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2005929954}
@@ -3066,6 +3098,28 @@ MonoBehaviour:
   atkbox1P_kama: {fileID: 507386640}
   getattackbox_Normal: {fileID: 0}
   getattackbox_Strong: {fileID: 0}
+--- !u!95 &507386649
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 507386640}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 9b1347b101935954fb917311136ad530, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -3203,6 +3257,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &534584809
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 534584810}
+  m_Layer: 0
+  m_Name: shootpoint_2P
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &534584810
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534584809}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.06000042, y: 5.32, z: 0.026936933}
+  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1790061399}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &553888998
 GameObject:
   m_ObjectHideFlags: 0
@@ -3231,8 +3316,8 @@ Transform:
   m_GameObject: {fileID: 553888998}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: -4, y: 3, z: 0}
+  m_LocalScale: {x: 3, y: 5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1471173056}
@@ -3367,6 +3452,7 @@ GameObject:
   - component: {fileID: 589729414}
   - component: {fileID: 589729416}
   - component: {fileID: 589729415}
+  - component: {fileID: 589729417}
   m_Layer: 10
   m_Name: kuwagata - 1P
   m_TagString: 1P
@@ -3427,6 +3513,9 @@ MonoBehaviour:
   diveKnockbackForceX: 5
   diveKnockbackForceY: 8
   diveStunDuration: 1
+  normal_SE: {fileID: 0}
+  strong_SE: {fileID: 0}
+  Stomp_SE: {fileID: 0}
   attack_stun: {fileID: 589729409}
   _inputAction:
     m_Name: Input
@@ -3520,8 +3609,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.5}
-  m_Size: {x: 3, y: 2}
+  m_Offset: {x: 0, y: 6}
+  m_Size: {x: 6, y: 2}
   m_Direction: 0
 --- !u!212 &589729412
 SpriteRenderer:
@@ -3567,7 +3656,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: 21300000, guid: 825271acafee86b4da2e43c51df79bc0, type: 3}
+  m_Sprite: {fileID: 21300000, guid: ea7b48126d7967d4b97f6d6c6d05e04f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -3588,7 +3677,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -7.5, y: -0.3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8566693}
@@ -3674,6 +3763,28 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
+--- !u!95 &589729417
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 589729407}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b70eecbd079cac649a264ad610ad9629, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &596598518
 GameObject:
   m_ObjectHideFlags: 0
@@ -3777,8 +3888,8 @@ Transform:
   m_GameObject: {fileID: 600378863}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.33, y: 1.5, z: 0}
-  m_LocalScale: {x: 2.31, y: 2.82, z: 1}
+  m_LocalPosition: {x: -3.87, y: 5.536, z: 0}
+  m_LocalScale: {x: 2.7014208, y: 4.9706206, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1660295289}
@@ -3884,7 +3995,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 2
+  m_SortingOrder: 3
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 1, g: 0, b: 0, a: 1}
   m_FlipX: 0
@@ -3995,6 +4106,7 @@ GameObject:
   - component: {fileID: 641054450}
   - component: {fileID: 641054449}
   - component: {fileID: 641054455}
+  - component: {fileID: 641054456}
   m_Layer: 11
   m_Name: batta - 2P
   m_TagString: 2P
@@ -4076,6 +4188,9 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
+  normal_SE: {fileID: 0}
+  strong_SE: {fileID: 0}
+  Stomp_SE: {fileID: 0}
   attack_stun: {fileID: 641054449}
 --- !u!50 &641054451
 Rigidbody2D:
@@ -4138,8 +4253,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.5}
-  m_Size: {x: 3, y: 2}
+  m_Offset: {x: 0, y: 6}
+  m_Size: {x: 6, y: 2}
   m_Direction: 0
 --- !u!212 &641054453
 SpriteRenderer:
@@ -4185,9 +4300,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: 21300000, guid: 544600f8dc12009458c1c0ebd0f588c0, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 40a8fa9ba3ebd664c871b3c43648c73b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 4, y: 2.7}
@@ -4206,7 +4321,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 7.5, y: -0.3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1226449321}
@@ -4228,6 +4343,28 @@ MonoBehaviour:
   atkbox2P_batta: {fileID: 0}
   getattackbox_Normal: {fileID: 0}
   getattackbox_Strong: {fileID: 0}
+--- !u!95 &641054456
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641054448}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 1ea778b11a568c94da3cca11fd77e629, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &699923536
 GameObject:
   m_ObjectHideFlags: 0
@@ -4453,6 +4590,7 @@ GameObject:
   - component: {fileID: 871849803}
   - component: {fileID: 871849802}
   - component: {fileID: 871849808}
+  - component: {fileID: 871849809}
   m_Layer: 10
   m_Name: batta - 1P
   m_TagString: 1P
@@ -4502,6 +4640,7 @@ MonoBehaviour:
   CanMove: 1
   stan_cooltime: 300
   current_stan_cooltime: 0
+  Stomp: 0
   isThrown: 0
   dashSpeed: 6
   doubleTapThreshold: 0.3
@@ -4516,9 +4655,17 @@ MonoBehaviour:
   invincibleDuration: 3
   diveBounceForceX: 4
   diveBounceForceY: 6
+  isInvincible: 0
+  diveSpeedX: 8
+  diveSpeedY: 12
+  diveRecoveryTime: 0.4
+  isDiving: 0
   diveKnockbackForceX: 5
   diveKnockbackForceY: 8
   diveStunDuration: 1
+  normal_SE: {fileID: 0}
+  strong_SE: {fileID: 0}
+  Stomp_SE: {fileID: 0}
   attack_stun: {fileID: 871849802}
   _inputAction:
     m_Name: Input
@@ -4598,8 +4745,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.5}
-  m_Size: {x: 3, y: 2}
+  m_Offset: {x: 0, y: 6}
+  m_Size: {x: 6, y: 2}
   m_Direction: 0
 --- !u!212 &871849806
 SpriteRenderer:
@@ -4645,9 +4792,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: 21300000, guid: f9752b09b7fca4c4dbbf72eb5231ca1e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 40a8fa9ba3ebd664c871b3c43648c73b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 1
+  m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 4, y: 2.7}
@@ -4666,7 +4813,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -7.5, y: -0.3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 320448317}
@@ -4688,6 +4835,28 @@ MonoBehaviour:
   atkbox1P_batta: {fileID: 871849801}
   getattackbox_Normal: {fileID: 0}
   getattackbox_Strong: {fileID: 0}
+--- !u!95 &871849809
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 871849801}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 1ea778b11a568c94da3cca11fd77e629, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &875749982
 GameObject:
   m_ObjectHideFlags: 0
@@ -4716,8 +4885,8 @@ Transform:
   m_GameObject: {fileID: 875749982}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: -3.583, y: 5.677, z: 0}
+  m_LocalScale: {x: 2.515344, y: 3.8564293, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 245965295}
@@ -4942,8 +5111,8 @@ Transform:
   m_GameObject: {fileID: 900320972}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.46, y: 1.4, z: 0}
-  m_LocalScale: {x: 4.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: -0.071, y: 5.894, z: 0}
+  m_LocalScale: {x: 6.979131, y: 4.504465, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 641054454}
@@ -5239,8 +5408,8 @@ Transform:
   m_GameObject: {fileID: 1035535656}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: 4, y: 3, z: 0}
+  m_LocalScale: {x: 3, y: 5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 386294918}
@@ -5450,6 +5619,7 @@ GameObject:
   - component: {fileID: 1070264027}
   - component: {fileID: 1070264028}
   - component: {fileID: 1070264029}
+  - component: {fileID: 1070264030}
   m_Layer: 11
   m_Name: kuwagata - 2P
   m_TagString: 2P
@@ -5524,6 +5694,9 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
+  normal_SE: {fileID: 0}
+  strong_SE: {fileID: 0}
+  Stomp_SE: {fileID: 0}
   attack_stun: {fileID: 1471173058}
 --- !u!114 &1070264022
 MonoBehaviour:
@@ -5600,8 +5773,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.5}
-  m_Size: {x: 3, y: 2}
+  m_Offset: {x: 0, y: 6}
+  m_Size: {x: 6, y: 2}
   m_Direction: 0
 --- !u!212 &1070264025
 SpriteRenderer:
@@ -5647,7 +5820,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: 21300000, guid: d46b5e18ad312904d9a345b50f2be95f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: ea7b48126d7967d4b97f6d6c6d05e04f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 1
   m_FlipY: 0
@@ -5668,7 +5841,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 7.5, y: -0.3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1331072225}
@@ -5754,6 +5927,28 @@ MonoBehaviour:
   targetAttack1P_batta: {fileID: 871849802}
   targetAttack1P_hati: {fileID: 386294913}
   targetAttack1P_kumo: {fileID: 98195144}
+--- !u!95 &1070264030
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1070264020}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b70eecbd079cac649a264ad610ad9629, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1140446197
 GameObject:
   m_ObjectHideFlags: 0
@@ -5786,9 +5981,9 @@ MonoBehaviour:
   countdownScript: {fileID: 112127007}
   characterA: {fileID: 98195138}
   characterB: {fileID: 507386640}
-  notbattle1: {fileID: 386294912}
+  notbattle1: {fileID: 871849801}
   notbattle2: {fileID: 450947569}
-  notbattle3: {fileID: 871849801}
+  notbattle3: {fileID: 386294912}
   notbattle4: {fileID: 589729407}
 --- !u!4 &1140446199
 Transform:
@@ -5833,8 +6028,8 @@ Transform:
   m_GameObject: {fileID: 1226449320}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: -4.054, y: 5.574, z: 0}
+  m_LocalScale: {x: 2.890026, y: 3.2495003, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 641054454}
@@ -5980,8 +6175,8 @@ Transform:
   m_GameObject: {fileID: 1331072224}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: -2.028, y: 5.333, z: 0}
+  m_LocalScale: {x: 1.6640196, y: 3.596235, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1070264026}
@@ -6144,12 +6339,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   countdownScript: {fileID: 112127007}
-  characterA: {fileID: 1070264020}
-  characterB: {fileID: 1790061394}
+  characterA: {fileID: 1790061394}
+  characterB: {fileID: 641054448}
   notbattle1: {fileID: 1471173050}
-  notbattle2: {fileID: 245965288}
-  notbattle3: {fileID: 1660295284}
-  notbattle4: {fileID: 641054448}
+  notbattle2: {fileID: 1660295284}
+  notbattle3: {fileID: 245965288}
+  notbattle4: {fileID: 1070264020}
 --- !u!1 &1471173050
 GameObject:
   m_ObjectHideFlags: 0
@@ -6167,6 +6362,7 @@ GameObject:
   - component: {fileID: 1471173058}
   - component: {fileID: 1471173059}
   - component: {fileID: 1471173060}
+  - component: {fileID: 1471173061}
   m_Layer: 11
   m_Name: hati - 2P
   m_TagString: 2P
@@ -6309,8 +6505,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.5}
-  m_Size: {x: 3, y: 2}
+  m_Offset: {x: 0, y: 6}
+  m_Size: {x: 6, y: 2}
   m_Direction: 0
 --- !u!212 &1471173055
 SpriteRenderer:
@@ -6356,9 +6552,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 2
-  m_Sprite: {fileID: 21300000, guid: 8dc2a123789eaf24eae9a80ae83c2788, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 349da0666e39e6c47b313d986638f876, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 3.68, y: 4}
@@ -6377,7 +6573,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 7.5, y: -0.3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 553888999}
@@ -6456,6 +6652,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   MAX_HP_2P: 100
   _hpbarFill: {fileID: 0}
+--- !u!95 &1471173061
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1471173050}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 38cb028a5e5f8764fa7ee83feb8654e5, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1488354876
 GameObject:
   m_ObjectHideFlags: 0
@@ -6484,8 +6702,8 @@ Transform:
   m_GameObject: {fileID: 1488354876}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.46, y: 1.4, z: 0}
-  m_LocalScale: {x: 4.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: -0.038, y: 5.921, z: 0}
+  m_LocalScale: {x: 7.08552, y: 3.68771, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 871849807}
@@ -7278,8 +7496,8 @@ GameObject:
   - component: {fileID: 1660295285}
   - component: {fileID: 1660295290}
   - component: {fileID: 1660295291}
-  - component: {fileID: 1660295292}
   - component: {fileID: 1660295293}
+  - component: {fileID: 1660295294}
   m_Layer: 11
   m_Name: kabutomusi - 2P
   m_TagString: 2P
@@ -7337,6 +7555,9 @@ MonoBehaviour:
   diveKnockbackForceX: 5
   diveKnockbackForceY: 8
   diveStunDuration: 1
+  normal_SE: {fileID: 0}
+  strong_SE: {fileID: 0}
+  Stomp_SE: {fileID: 0}
   _inputAction:
     m_Name: Input
     m_Type: 0
@@ -7416,8 +7637,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.5}
-  m_Size: {x: 3, y: 2}
+  m_Offset: {x: 0, y: 6}
+  m_Size: {x: 6, y: 2}
   m_Direction: 0
 --- !u!212 &1660295288
 SpriteRenderer:
@@ -7463,9 +7684,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: 21300000, guid: 481be2a551f4e394380c9c4b964197fc, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2f52b126ac5c2df46837e17a9ef5ae13, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 4, y: 2.81}
@@ -7484,11 +7705,11 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 7.5, y: -0.3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 495230494}
   - {fileID: 600378864}
+  - {fileID: 495230494}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1660295290
@@ -7520,35 +7741,6 @@ MonoBehaviour:
   atkbox2P_kabuto: {fileID: 1660295284}
   getattackbox_Normal: {fileID: 0}
   getattackbox_Strong: {fileID: 0}
---- !u!114 &1660295292
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1660295284}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8f87f04972f610d4f9136c4143f620b8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _inputAction:
-    m_Name: Input
-    m_Type: 0
-    m_ExpectedControlType: 
-    m_Id: 601a0854-c52b-4430-85d6-61dcbc82dbea
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: 
-      m_Id: a73e7490-ce6e-41de-a384-0f0281a66648
-      m_Path: <Keyboard>/downArrow
-      m_Interactions: Tap(pressPoint=1),Hold(pressPoint=1)
-      m_Processors: 
-      m_Groups: 
-      m_Action: Input
-      m_Flags: 0
-    m_Flags: 0
 --- !u!114 &1660295293
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7578,6 +7770,28 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
+--- !u!95 &1660295294
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1660295284}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: bdc9458ca725c854abcdd719d4950698, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1661682862
 GameObject:
   m_ObjectHideFlags: 0
@@ -7606,8 +7820,8 @@ Transform:
   m_GameObject: {fileID: 1661682862}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: 3.662, y: 6.157, z: 0}
+  m_LocalScale: {x: 2.550366, y: 4.09906, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 450947571}
@@ -7753,8 +7967,8 @@ Transform:
   m_GameObject: {fileID: 1703521376}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2, y: 1, z: 0}
-  m_LocalScale: {x: 2.7, y: 1.5, z: 1}
+  m_LocalPosition: {x: 4, y: 2, z: 0}
+  m_LocalScale: {x: 5.4, y: 3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 386294918}
@@ -8048,6 +8262,10 @@ GameObject:
   - component: {fileID: 1790061396}
   - component: {fileID: 1790061395}
   - component: {fileID: 1790061400}
+  - component: {fileID: 1790061403}
+  - component: {fileID: 1790061405}
+  - component: {fileID: 1790061406}
+  - component: {fileID: 1790061407}
   m_Layer: 11
   m_Name: kumo - 2P
   m_TagString: 2P
@@ -8062,7 +8280,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1790061394}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 21f6de3db769ca34ab806d526c1b6fbb, type: 3}
   m_Name: 
@@ -8073,21 +8291,22 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
+  goJump: 0
   onGround: 0
   attack_powar: 5
+  HP_2P: 100
   attack_cooltime: 0
-  Max_attack_cooltime: 100
-  stan_cooltime: 300
-  current_stan_cooltime: 0
-  strong: 0
-  strong_cooltime: 300
+  canattack: 0
   isThrown: 0
+  Max_attack_cooltime: 100
+  strong: 0
   dashSpeed: 6
   doubleTapThreshold: 0.3
-  I_can_fry: 500
-  frying_spped: 5
+  isGrabSlowed: 0
+  grabSlowAmount: 2.5
   growthTimer: 60
   isStopped: 0
+  isInvincible: 0
   knockbackForce: 7
   knockbackUpForce: 3
   knockbackDuration: 0.4
@@ -8096,6 +8315,8 @@ MonoBehaviour:
   diveKnockbackForceX: 5
   diveKnockbackForceY: 8
   diveStunDuration: 1
+  webMove: {fileID: 1790061407}
+  doubleTapTime: 0.3
   _inputAction:
     m_Name: Input
     m_Type: 0
@@ -8113,7 +8334,7 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
-  attack_stun: {fileID: 1790061400}
+  webAttack: {fileID: 1790061405}
 --- !u!50 &1790061396
 Rigidbody2D:
   serializedVersion: 5
@@ -8175,8 +8396,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.5}
-  m_Size: {x: 3, y: 2}
+  m_Offset: {x: 0.5, y: 6}
+  m_Size: {x: 6, y: 2}
   m_Direction: 0
 --- !u!212 &1790061398
 SpriteRenderer:
@@ -8222,12 +8443,12 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 2
-  m_Sprite: {fileID: 21300000, guid: 58aa5307d0485844c98953a0eca4ed4d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 0eadc978b8cb8114eac8e5db0e6e8557, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 3, y: 3}
+  m_Size: {x: 12.8, y: 12.8}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -8243,10 +8464,11 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 7.3, y: -0.3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 54716430}
+  - {fileID: 534584810}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1790061400
@@ -8263,6 +8485,101 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   MAX_HP_2P: 100
   _hpbarFill: {fileID: 1013699040}
+--- !u!114 &1790061403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790061394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f87f04972f610d4f9136c4143f620b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _inputAction:
+    m_Name: Input
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 8cd53688-0460-4f88-b007-c8052b12b403
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 5f097f96-d70f-491f-8535-6e1c1412ff93
+      m_Path: <Keyboard>/downArrow
+      m_Interactions: Tap(pressPoint=1),Hold(pressPoint=1)
+      m_Processors: 
+      m_Groups: 
+      m_Action: Input
+      m_Flags: 0
+    m_Flags: 0
+--- !u!114 &1790061405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790061394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0df71abea5f1a8d47ab70b07461f9d8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  webPrefab: {fileID: 1095337262160279481, guid: 6bfb5457de177564db7285fe1e4b3ae9, type: 3}
+  shootPoint: {fileID: 534584810}
+  coolTime: 2
+--- !u!95 &1790061406
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790061394}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: c89614cc81076174e80368912ca15b4a, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1790061407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790061394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aafca6e802273f4893d43a73b19faf2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  webRange: 20
+  webAngle: 45
+  wallLayer:
+    serializedVersion: 2
+    m_Bits: 4096
+  pullSpeed: 8
+  pullDuration: 3
+  coolTime: 3
+  shootPoint: {fileID: 534584810}
+  webLinePrefab: {fileID: 3001527073701378584, guid: ab039c944bccd9d408edc67e0d5c5194, type: 3}
+  webWidth: 1
+  webLengthMultiplier: 1
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 1024
+  enemyPullSpeed: 8
+  enemyPullStopDistance: 0.8
 --- !u!1001 &1822503751
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8369,8 +8686,8 @@ Transform:
   m_GameObject: {fileID: 1875631883}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.03, y: 0.74, z: 0.026936933}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0.06000042, y: 5.41, z: 0.026936933}
+  m_LocalScale: {x: 2, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 98195143}
@@ -8403,8 +8720,8 @@ Transform:
   m_GameObject: {fileID: 1891359791}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5, z: 0}
-  m_LocalScale: {x: 3.5, y: 2, z: 1}
+  m_LocalPosition: {x: 0.246, y: 3.786, z: 0}
+  m_LocalScale: {x: 5.738839, y: 1.7801979, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1070264026}
@@ -8625,8 +8942,8 @@ Transform:
   m_GameObject: {fileID: 2005929953}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.5, y: 2.5, z: 1}
+  m_LocalPosition: {x: 3.825, y: 5.896, z: 0}
+  m_LocalScale: {x: 2.64729, y: 3.5106497, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 507386646}
@@ -8859,8 +9176,8 @@ Transform:
   m_GameObject: {fileID: 2065460518}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2, y: 1, z: 0}
-  m_LocalScale: {x: 2.7, y: 1.5, z: 1}
+  m_LocalPosition: {x: -4, y: 2, z: 0}
+  m_LocalScale: {x: 5.4, y: 3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1471173056}
@@ -9006,8 +9323,8 @@ Transform:
   m_GameObject: {fileID: 2105708609}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1.5, y: 1.5, z: 0}
-  m_LocalScale: {x: 1, y: 2.82, z: 1}
+  m_LocalPosition: {x: 2.803, y: 5.808, z: 0}
+  m_LocalScale: {x: 1.605186, y: 3.7122028, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 507386646}

@@ -14,18 +14,20 @@ public class attack_2P : MonoBehaviour
 
     [SerializeField] private Image _hpbarFill; // 2P用のHPバーのImage
     
-
-   
-
-  
-
     private Coroutine dotCoroutine;
+
+    static private bool hpInitialized = false;
 
     void Start()
     {
-        currentHP_2P = MAX_HP_2P;
-       
-        UpdateHPBar(); // 起動時にHPバーを最大にする
+        // HPの初期化は最初の1回だけ
+        if (!hpInitialized)
+        {
+            currentHP_2P = MAX_HP_2P;
+            hpInitialized = true;
+        }
+
+        UpdateHPBar();
     }
 
  
@@ -187,6 +189,8 @@ public class attack_2P : MonoBehaviour
     private void UpdateHPBar()
     {
         if (_hpbarFill == null) return;
-        _hpbarFill.fillAmount = (float)currentHP_2P / MAX_HP_2P;
+
+        _hpbarFill.fillAmount =
+            Mathf.Clamp01(currentHP_2P / MAX_HP_2P);
     }
 }

@@ -10,6 +10,7 @@ public class Player2PController_batta : MonoBehaviour
 {
     [SerializeField] private Countdown countdownScript;
     Rigidbody2D rbody;          //Rigidbody2D型の変数
+    Animator anim;
     float axisH = 0.0f;         //入力
     public float speed = 3.0f;  //移動速度
     public float jump = 9.0f;   //ジャンプ力
@@ -67,12 +68,23 @@ public class Player2PController_batta : MonoBehaviour
 
     [SerializeField] private InputAction _inputAction;
 
+    //SE
+    public AudioClip normal_SE;
+    public AudioClip strong_SE;
+
+    public AudioClip Stomp_SE;
+
+
+    AudioSource play_SE;
+
     public attack_2P attack_stun;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         //Rigitbody2Dをとってくる
         rbody = this.GetComponent<Rigidbody2D>();
+        anim = GetComponent<Animator>();
+        play_SE = GetComponent<AudioSource>();
         goattack_2P = false;
         canattack = false;
         currentSpeed = speed; // 初期速度は通常速度
@@ -147,12 +159,12 @@ public class Player2PController_batta : MonoBehaviour
             CanMove = true;
         }
 
-            //地上判定
-            onGround = Physics2D.CircleCast(transform.position, //発射位置
-                                            0.2f,               //円の半径
-                                            Vector2.down,       //発射方向
-                                            0.0f,               //発射距離
-                                            groundLayer);            //検出するレイヤー
+        //地上判定
+        onGround = Physics2D.CircleCast(transform.position, //発射位置
+                                        0.2f,               //円の半径
+                                        Vector2.down,       //発射方向
+                                        0.0f,               //発射距離
+                                        groundLayer);            //検出するレイヤー
 
         if (isStopped == true)
         {
@@ -182,16 +194,19 @@ public class Player2PController_batta : MonoBehaviour
                 axisH = -1.0f;
                 right = false;
                 left = true;
+                anim.SetBool("Walk", axisH != 0.0f);
             }
             else if (Input.GetKey(KeyCode.RightArrow))
             {
                 axisH = 1.0f;
                 right = true;
                 left = false;
+                anim.SetBool("Walk", axisH != 0.0f);
             }
             else
             {
                 axisH = 0.0f;
+                anim.SetBool("Walk", false);
             }
         }
 
@@ -223,7 +238,7 @@ public class Player2PController_batta : MonoBehaviour
                 goattack_2P = true;
                 //Debug.Log("true");
                 canattack = false;
-
+                anim.SetBool("attack", goattack_2P == true);
 
             }
         }
@@ -253,6 +268,16 @@ public class Player2PController_batta : MonoBehaviour
             strong = false;
             currentstrong_cooltime = strong_cooltime;
         }
+
+        if (onGround == false)
+        {
+            anim.SetBool("fly", onGround == false);
+        }
+
+        if (goattack_2P == false)
+        {
+            anim.SetBool("attack", false);
+        }
     }
 
     void FixedUpdate()
@@ -269,12 +294,13 @@ public class Player2PController_batta : MonoBehaviour
         if (onGround || axisH != 0)  //地面の上or速度が0ではない
         {
             //速度を更新する
-            if(!isThrown)
-            rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
+            if (!isThrown)
+                rbody.linearVelocity = new Vector2(axisH * currentSpeed, rbody.linearVelocity.y);
         }
         if (onGround)
         {
             gofry = false;
+            anim.SetBool("fly", false);
         }
         if (onGround && goJump)      //地面の上でジャンプキーが押された
         {
@@ -282,6 +308,7 @@ public class Player2PController_batta : MonoBehaviour
             Vector2 jumpPw = new Vector2(0, jump);          //ジャンプさせるベクトルを作る
             rbody.AddForce(jumpPw, ForceMode2D.Impulse);    //瞬間的な力を加える
             goJump = false;                                 //ジャンプフラグを下す
+            anim.SetBool("fly", false);
         }
     }
 
@@ -382,6 +409,7 @@ public class Player2PController_batta : MonoBehaviour
                     else
                     {
                         gofry = true;
+                        anim.SetBool("fly", gofry == true);
                     }
                     //Debug.Log("飛行開始！");
                 }
@@ -426,7 +454,7 @@ public class Player2PController_batta : MonoBehaviour
                     // play_SE.PlayOneShot(normal_SE);
                     goattack_2P = false;
                     normal = false;
-                  
+
                 }
             }
             else
@@ -438,7 +466,7 @@ public class Player2PController_batta : MonoBehaviour
             }
         }
 
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1")&& strong == true)
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && strong == true)
         {
             if (strong == true && hasGrown == true)
             {

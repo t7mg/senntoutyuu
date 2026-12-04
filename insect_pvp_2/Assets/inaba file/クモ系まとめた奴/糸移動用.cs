@@ -41,12 +41,12 @@ public class WebMove_3P : MonoBehaviour
     private Vector2 targetPosition;
     private float pullTimer = 0f;
 
-    private PlayerController_3P player;
+    private Player1PController_kumo player;
 
     private void Awake()
     {
         rbody = GetComponent<Rigidbody2D>();
-        player = GetComponent<PlayerController_3P>();
+        player = GetComponent<Player1PController_kumo>();
     }
 
     private void Update()
@@ -190,7 +190,7 @@ public class WebMove_3P : MonoBehaviour
             // 敵を引き寄せるモード
             isPullingEnemy = true;
 
-            targetEnemyController.SetWebPulled(true);
+           // targetEnemyController.SetWebPulled(true);
 
             targetPosition = targetRigidbody.position;
 
@@ -241,7 +241,7 @@ public void StopWebMove()
 
             if (targetEnemyController != null)
             {
-                targetEnemyController.SetWebPulled(false);
+                //targetEnemyController.SetWebPulled(false);
 
                 // クモと敵の衝突を再び有効にする
                 Collider2D spiderCollider = GetComponent<Collider2D>();

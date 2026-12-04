@@ -10,6 +10,7 @@ public class Player1PController_kuwagata : MonoBehaviour
 {
     [SerializeField] private Countdown countdownScript;
     Rigidbody2D rbody;          //Rigidbody2D型の変数
+    Animator anim;
     float axisH = 0.0f;         //入力
     public float speed = 3.0f;  //移動速度
     public float jump = 9.0f;   //ジャンプ力
@@ -24,7 +25,7 @@ public class Player1PController_kuwagata : MonoBehaviour
     public float attack_cooltime;    //攻撃クールタイム
     public float Max_attack_cooltime = 300.0f;
     public bool normal = false;
-    public bool strong = false;   
+    public bool strong = false;
     public bool aerial_attack = false;
     public float DashAttack = 30.0f;
     public bool CanMove = true;
@@ -81,8 +82,13 @@ public class Player1PController_kuwagata : MonoBehaviour
 
 
     //SE
-    //public AudioClip normal_SE;
-    //public AudioClip strong_SE;
+    public AudioClip normal_SE;
+    public AudioClip strong_SE;
+
+    public AudioClip Stomp_SE;
+
+
+
 
     AudioSource play_SE;
 
@@ -93,8 +99,8 @@ public class Player1PController_kuwagata : MonoBehaviour
     {
         //Rigitbody2Dをとってくる
         rbody = this.GetComponent<Rigidbody2D>();
-
-        //play_SE = GetComponent<AudioSource>();
+        anim = GetComponent<Animator>();
+        play_SE = GetComponent<AudioSource>();
 
         goattack_1P = false;
         canattack = false;
@@ -148,7 +154,7 @@ public class Player1PController_kuwagata : MonoBehaviour
         }
         if (cannot_airN == true)
         {
-            
+
             currentairN_cooltime--;
             CanMove = false;
         }
@@ -183,6 +189,7 @@ public class Player1PController_kuwagata : MonoBehaviour
 
         if (isStopped == true)
         {
+            anim.SetBool("fly", goJump == true);
             axisH = 0f;
             return;
         }
@@ -208,14 +215,17 @@ public class Player1PController_kuwagata : MonoBehaviour
         if (Input.GetKey(KeyCode.A))
         {
             axisH = -1.0f;
+            anim.SetBool("Walk", axisH != 0.0f);
         }
         else if (Input.GetKey(KeyCode.D))
         {
             axisH = 1.0f;
+            anim.SetBool("Walk", axisH != 0.0f);
         }
         else
         {
             axisH = 0.0f;
+            anim.SetBool("Walk", false);
         }
 
         Vector3 currentScale = transform.localScale;
@@ -248,7 +258,7 @@ public class Player1PController_kuwagata : MonoBehaviour
                 goattack_1P = true;
                 //Debug.Log("true");
                 canattack = false;
-
+                anim.SetBool("attack", goattack_1P == true);
 
             }
         }
@@ -258,19 +268,19 @@ public class Player1PController_kuwagata : MonoBehaviour
 
         }
 
-        if (attack_cooltime == Max_attack_cooltime - 5)
+        if (attack_cooltime == Max_attack_cooltime - 100)
         {
             canattack = false;
             goattack_1P = false;
         }
 
-        if(gofry == true && Input.GetKeyDown(KeyCode.S) && cannot_airN == false)
+        if (gofry == true && Input.GetKeyDown(KeyCode.S) && cannot_airN == false)
         {
             aerial_attack = true;
             goattack_1P = true;
             cannot_airN = true;
         }
-        
+
 
         if (aerial_attack == true)
         {
@@ -280,12 +290,21 @@ public class Player1PController_kuwagata : MonoBehaviour
         }
         if (currentairN_cooltime <= 0)
         {
-           
+
             currentairN_cooltime = airN_cooltime;
             cannot_airN = false;
-             
+
         }
 
+        if (onGround == false)
+        {
+            anim.SetBool("fly", onGround == false);
+        }
+
+        if (goattack_1P == false)
+        {
+            anim.SetBool("attack", false);
+        }
     }
 
     void FixedUpdate()
@@ -313,7 +332,7 @@ public class Player1PController_kuwagata : MonoBehaviour
         {
 
             gofry = false;
-            
+            anim.SetBool("fly", false);
         }
         if (onGround == true && aerial_attack == true)
         {
@@ -321,6 +340,7 @@ public class Player1PController_kuwagata : MonoBehaviour
             rbody.linearVelocity = Vector2.zero;
             gofry = false;
             aerial_attack = false;
+            anim.SetBool("fly", false);
         }
         if (onGround && goJump)      //地面の上でジャンプキーが押された
         {
@@ -439,6 +459,7 @@ public class Player1PController_kuwagata : MonoBehaviour
                     else
                     {
                         gofry = true;
+                        anim.SetBool("fly", gofry == true);
                     }
                     //Debug.Log("飛行開始！");
                 }
@@ -462,66 +483,46 @@ public class Player1PController_kuwagata : MonoBehaviour
 
         if (collision.gameObject.layer == LayerMask.NameToLayer("Player_2") && goattack_1P == true)
         {
-            
 
 
 
 
-            if (normal == true && hasGrown == true　&& aerial_attack == false)
+
+            if (normal == true && hasGrown == true && aerial_attack == false)
             {
                 if (collision.TryGetComponent<attack_2P>(out var ToDamage))
                 {
                     ToDamage.ToDamage_2P(attack_powar);
                     //Debug.Log("ダメージ成功");
-                    //play_SE.PlayOneShot(normal_SE);
+                    play_SE.PlayOneShot(normal_SE);
                     goattack_1P = false;
                     normal = false;
                 }
             }
-            else if (strong == true && hasGrown == true && aerial_attack == false)
-            {
-                if (collision.TryGetComponent<attack_2P>(out var ToDamage))
-                {
-                    ToDamage.ToDamage_2P_strong(attack_powar);
-                    //Debug.Log("ダメージ成功");
-                    // play_SE.PlayOneShot(strong_SE);
-                    goattack_1P = false;
-                    strong = false;
-                }
-            }
+
             else if (normal == true && hasGrown == false)
             {
                 if (collision.TryGetComponent<attack_2P>(out var ToDamage))
                 {
                     ToDamage.ToDamage_2P_baby(attack_powar);
                     //Debug.Log("ダメージ成功");
-                    // play_SE.PlayOneShot(normal_SE);
+                    play_SE.PlayOneShot(normal_SE);
                     goattack_1P = false;
                     normal = false;
-                    
+
                 }
             }
-            else if (strong == true && hasGrown == false)
-            {
-                if (collision.TryGetComponent<attack_2P>(out var ToDamage))
-                {
-                    ToDamage.ToDamage_2P_strong_baby(attack_powar);
-                    //Debug.Log("ダメージ成功");
-                    // play_SE.PlayOneShot(strong_SE);
-                    goattack_1P = false;
-                    strong = false;
-                }
-            }
-            else if(aerial_attack == true && hasGrown == true)
+
+            else if (aerial_attack == true && hasGrown == true)
             {
                 if (collision.TryGetComponent<attack_2P>(out var ToDamage))
                 {
                     ToDamage.ToDamage_2P_baby(airNattack_powar);
                     Debug.Log("落下ダメージ成功");
-                    //play_SE.PlayOneShot(normal_SE);
+                    play_SE.PlayOneShot(Stomp_SE);
                     goattack_1P = false;
                     aerial_attack = false;
-                    
+
                 }
             }
             else if (aerial_attack == true && hasGrown == false)
@@ -530,10 +531,10 @@ public class Player1PController_kuwagata : MonoBehaviour
                 {
                     ToDamage.ToDamage_2P(airNattack_powar);
                     Debug.Log("落下ダメージ成功");
-                    //play_SE.PlayOneShot(normal_SE);
+                    play_SE.PlayOneShot(Stomp_SE);
                     goattack_1P = false;
                     aerial_attack = false;
-                    
+
                 }
             }
 

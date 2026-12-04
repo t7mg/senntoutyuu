@@ -19,8 +19,8 @@ public class TapOrHoldExample : MonoBehaviour
     private PlayerThrow_2P playerThrow_2P;
 
     // ÉNÉÇëÄçÏópÇ÷ÇÃéQè∆
-    private PlayerController_3P spiderController;
-    private PlayerController_3P_2P spiderController_2P;
+    private Player1PController_kumo spiderController;
+    private Player2PController_kumo spiderController_2P;
 
     private void Awake()
     {
@@ -33,8 +33,8 @@ public class TapOrHoldExample : MonoBehaviour
         playerThrow = GetComponent<PlayerThrow_1P>();
         playerThrow_2P = GetComponent<PlayerThrow_2P>();
 
-        spiderController = GetComponent<PlayerController_3P>();
-        spiderController_2P = GetComponent<PlayerController_3P_2P>();
+        spiderController = GetComponent<Player1PController_kumo>();
+        spiderController_2P = GetComponent<Player2PController_kumo>();
     }
 
     private void OnEnable()

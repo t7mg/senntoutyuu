@@ -10,6 +10,7 @@ public class Player1PController_kamakiri : MonoBehaviour
 {
     [SerializeField] private Countdown countdownScript;
     Rigidbody2D rbody;          //Rigidbody2D型の変数
+    Animator anim;
     float axisH = 0.0f;         //入力
     public float speed = 3.0f;  //移動速度
     public float jump = 9.0f;   //ジャンプ力
@@ -65,11 +66,20 @@ public class Player1PController_kamakiri : MonoBehaviour
 
     public attack_1P attack_stun;
 
+    //SE
+    public AudioClip normal_SE;
+    public AudioClip strong_SE;
+
+    AudioSource play_SE;
+
     [SerializeField] private InputAction _inputAction;
     void Start()
     {
         //Rigitbody2Dをとってくる
         rbody = this.GetComponent<Rigidbody2D>();
+        anim = GetComponent<Animator>();
+        play_SE = GetComponent<AudioSource>();
+
         goattack_1P = false;
         canattack = false;
         currentSpeed = speed; // 初期速度は通常速度
@@ -169,14 +179,17 @@ public class Player1PController_kamakiri : MonoBehaviour
             if (Input.GetKey(KeyCode.A))
             {
                 axisH = -1.0f;
+                anim.SetBool("Walk", axisH != 0.0f);
             }
             else if (Input.GetKey(KeyCode.D))
             {
                 axisH = 1.0f;
+                anim.SetBool("Walk", axisH != 0.0f);
             }
             else
             {
                 axisH = 0.0f;
+                anim.SetBool("Walk", false);
             }
 
             Vector3 currentScale = transform.localScale;
@@ -213,7 +226,7 @@ public class Player1PController_kamakiri : MonoBehaviour
                 goattack_1P = true;
                 //Debug.Log("true");
                 canattack = false;
-
+                anim.SetBool("n_attack", goattack_1P == true);
 
             }
         }
@@ -223,10 +236,20 @@ public class Player1PController_kamakiri : MonoBehaviour
 
         }
 
-        if (attack_cooltime == Max_attack_cooltime - 5)
+        if (attack_cooltime == Max_attack_cooltime - 100)
         {
             canattack = false;
             goattack_1P = false;
+        }
+
+        if (onGround == false)
+        {
+            anim.SetBool("fly", onGround == false);
+        }
+
+        if (goattack_1P == false)
+        {
+            anim.SetBool("n_attack", false);
         }
     }
 
@@ -247,7 +270,7 @@ public class Player1PController_kamakiri : MonoBehaviour
             }
 
         }
-        
+
         if (onGround && goJump)      //地面の上でジャンプキーが押された
         {
 
@@ -255,6 +278,7 @@ public class Player1PController_kamakiri : MonoBehaviour
             Vector2 jumpPw = new Vector2(0, jump);          //ジャンプさせるベクトルを作る
             rbody.AddForce(jumpPw, ForceMode2D.Impulse);    //瞬間的な力を加える
             goJump = false;                                 //ジャンプフラグを下す 
+            anim.SetBool("fly", false);
         }
 
 
@@ -289,6 +313,7 @@ public class Player1PController_kamakiri : MonoBehaviour
                 // TapInteractionの場合は短押し
                 //Debug.Log("短押しされたよ！");
                 normal = true;
+
                 break;
 
             case HoldInteraction:
@@ -343,13 +368,13 @@ public class Player1PController_kamakiri : MonoBehaviour
                     activeDashKey = KeyCode.None;
                     activeDashKey = KeyCode.A;
                     currentSpeed = dashSpeed;
-                   //Debug.Log("左ダッシュ開始！");
+                    //Debug.Log("左ダッシュ開始！");
                 }
                 lastATime = Time.time;
             }
 
-            
-            
+
+
         }
     }
 
@@ -368,7 +393,7 @@ public class Player1PController_kamakiri : MonoBehaviour
 
         if (collision.gameObject.layer == LayerMask.NameToLayer("Player_2") && goattack_1P == true && normal)
         {
-           
+
 
 
             if (hasGrown == true)
@@ -377,7 +402,7 @@ public class Player1PController_kamakiri : MonoBehaviour
                 {
                     ToDamage.ToDamage_2P(attack_powar);
                     //Debug.Log("ダメージ成功");
-
+                    play_SE.PlayOneShot(normal_SE);
                     goattack_1P = false;
                     normal = false;
                 }
@@ -388,7 +413,7 @@ public class Player1PController_kamakiri : MonoBehaviour
                 {
                     ToDamage.ToDamage_2P_baby(attack_powar);
                     //Debug.Log("ダメージ成功");
-                    // play_SE.PlayOneShot(normal_SE);
+                    play_SE.PlayOneShot(normal_SE);
                     goattack_1P = false;
                     strong = false;
                 }
@@ -396,25 +421,27 @@ public class Player1PController_kamakiri : MonoBehaviour
             else
             {
                 goattack_1P = false;
+
                 //Debug.Log("敵が見つかりませんでした。");
             }
 
         }
-       if (collision.gameObject.layer == LayerMask.NameToLayer("Player_2") && strong == true)
-       {
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_2") && strong == true)
+        {
             if (hasGrown == true)
             {
                 if (collision.TryGetComponent<attack_2P>(out var ToDamage))
                 {
                     ToDamage.ToStun_2P(true);
                     ToDamage.ToDamage_2P_strong(attack_powar);
+                    play_SE.PlayOneShot(strong_SE);
                     //Debug.Log("ダメージ成功");
                     bind = true;
                     goattack_1P = false;
                     strong = false;
                 }
             }
-            
+
             else if (hasGrown == false)
             {
                 if (collision.TryGetComponent<attack_2P>(out var ToDamage))
@@ -422,7 +449,7 @@ public class Player1PController_kamakiri : MonoBehaviour
                     ToDamage.ToStun_2P(true);
                     ToDamage.ToDamage_2P_strong_baby(attack_powar);
                     //Debug.Log("ダメージ成功");
-                    // play_SE.PlayOneShot(strong_SE);
+                    play_SE.PlayOneShot(strong_SE);
                     bind = true;
                     goattack_1P = false;
                     strong = false;
@@ -434,7 +461,7 @@ public class Player1PController_kamakiri : MonoBehaviour
             float knockbackDirection = directionX > 0 ? 1f : -1f;
 
             if (p2Script != null)
-            p2Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
+                p2Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
 
         }
 
