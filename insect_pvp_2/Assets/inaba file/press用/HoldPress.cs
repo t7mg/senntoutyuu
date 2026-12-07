@@ -184,6 +184,17 @@ public class TapOrHoldExample : MonoBehaviour
                     break;
             }
         }
+        // ƒNƒ‚‘€ì—p‚Ìˆ—
+        if (spiderController_2P != null)
+        {
+            switch (ctx.interaction)
+            {
+                case HoldInteraction:
+                    Debug.Log("ƒNƒ‚‚Ì‹­UŒ‚");
+                    spiderController_2P.OnWebAttackInputHeld();
+                    break;
+            }
+        }
     }
 
 }

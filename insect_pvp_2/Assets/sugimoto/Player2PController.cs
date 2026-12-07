@@ -92,6 +92,14 @@ public class Player2PController : MonoBehaviour
     [SerializeField] private float diveKnockbackForceY = 8f;   // 上方向の吹き飛び力
     [SerializeField] private float diveStunDuration = 1.0f;    // 着地後の硬直時間
 
+    //クモの糸による速度低下
+    private Coroutine slowCoroutine;
+    private float slowMultiplier = 1.0f;
+
+    // クモの糸で引き寄せられているか
+    private bool isBeingWebPulled = false;
+
+
     //SE
     public AudioClip normal_SE;
     public AudioClip strong_SE;
@@ -939,5 +947,52 @@ public class Player2PController : MonoBehaviour
     }
 
 
+    // 現在の状態に合わせて移動速度を更新
+    private void UpdateCurrentSpeed()
+    {
+        float baseSpeed = isDashing ? dashSpeed : speed;
 
+        currentSpeed = baseSpeed * slowMultiplier;
+    }
+
+    // クモの糸による速度低下を受ける
+    public void ApplySlow(float slowRate, float duration)
+    {
+        if (slowCoroutine != null)
+        {
+            StopCoroutine(slowCoroutine);
+        }
+
+        slowMultiplier = Mathf.Clamp01(slowRate);
+        slowCoroutine = StartCoroutine(SlowRoutine(duration));
+    }
+
+    // 速度低下の継続処理
+    private IEnumerator SlowRoutine(float duration)
+    {
+        UpdateCurrentSpeed();
+
+        Debug.Log("2P：糸に当たって速度低下！");
+
+        yield return new WaitForSeconds(duration);
+
+        slowMultiplier = 1.0f;
+        UpdateCurrentSpeed();
+
+        slowCoroutine = null;
+
+        Debug.Log("2P：速度低下終了！");
+    }
+
+    // クモの糸による引き寄せ状態を変更
+    public void SetWebPulled(bool pulled)
+    {
+        isBeingWebPulled = pulled;
+
+        // 引き寄せ開始時にジャンプ入力をリセット
+        if (pulled)
+        {
+            goJump = false;
+        }
+    }
 }

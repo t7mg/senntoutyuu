@@ -1670,7 +1670,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 1, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 0, b: 0, a: 0}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -2232,7 +2232,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_Sprite: {fileID: 21300000, guid: 2f52b126ac5c2df46837e17a9ef5ae13, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -8407,6 +8407,7 @@ GameObject:
   - component: {fileID: 1790061405}
   - component: {fileID: 1790061406}
   - component: {fileID: 1790061407}
+  - component: {fileID: 1790061408}
   m_Layer: 11
   m_Name: kumo - 2P
   m_TagString: 2P
@@ -8675,7 +8676,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0df71abea5f1a8d47ab70b07461f9d8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  webPrefab: {fileID: 1095337262160279481, guid: 6bfb5457de177564db7285fe1e4b3ae9, type: 3}
+  webPrefab: {fileID: 1095337262160279481, guid: b2740154bf0114140b1097974917e92b, type: 3}
   shootPoint: {fileID: 534584810}
   coolTime: 2
 --- !u!95 &1790061406
@@ -8729,6 +8730,35 @@ MonoBehaviour:
     m_Bits: 1024
   enemyPullSpeed: 8
   enemyPullStopDistance: 0.8
+--- !u!114 &1790061408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790061394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f87f04972f610d4f9136c4143f620b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _inputAction:
+    m_Name: Input
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 7bf54b02-3101-4283-9f04-9cf34f5b53f1
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 6395f9cb-d128-48f4-b564-f1ef544171bd
+      m_Path: <Keyboard>/downArrow
+      m_Interactions: Tap(pressPoint=1),Hold(pressPoint=1)
+      m_Processors: 
+      m_Groups: 
+      m_Action: Input
+      m_Flags: 0
+    m_Flags: 0
 --- !u!1001 &1822503751
 PrefabInstance:
   m_ObjectHideFlags: 0

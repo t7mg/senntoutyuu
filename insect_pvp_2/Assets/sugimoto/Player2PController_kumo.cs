@@ -314,7 +314,7 @@ public class Player2PController_kumo : MonoBehaviour
 
             case HoldInteraction:
                 // HoldInteraction‚Ìê‡‚Í’·‰Ÿ‚µ
-                Debug.Log("’·‰Ÿ‚µ‚³‚ê‚½‚æI");
+                Debug.Log("2P’·‰Ÿ‚µ‚³‚ê‚½‚æI");
 
                 if (OKattack == true && OkStrong)
                 {
