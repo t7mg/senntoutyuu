@@ -24,15 +24,7 @@ public class Player2PController_kumo : MonoBehaviour
     public float Max_attack_cooltime = 300.0f;
     bool normal = false;
     public bool strong = false;
-    //コルーチン実装
-    public float attack_time = 2.0f;
-    public float Strong_attack_time = 10.0f;
-    public float attack_motion = 0.5f;
-    public float fly_attack_time = 2.0f;
-    public bool OKattack = false;
-    public bool OkStrong = false;
-    public bool Okattackmotion = false;
-    public bool Okflyattack = false;
+
 
     [Header("ダッシュ設定")]
     public float dashSpeed = 6.0f;             // ダッシュ時の移動速度
@@ -70,13 +62,6 @@ public class Player2PController_kumo : MonoBehaviour
     private float lastWTime = 0f;
     public float doubleTapTime = 0.3f;
 
-    //クモの糸による速度低下
-        private Coroutine slowCoroutine;
-    private float slowMultiplier = 1.0f;
-
-    // クモの糸で引き寄せられているか
-    private bool isBeingWebPulled = false;
-
     // 継続ダメージ用の管理変数
     private Coroutine dotCoroutine;
 
@@ -91,10 +76,7 @@ public class Player2PController_kumo : MonoBehaviour
         canattack = false;
         currentSpeed = speed; // 初期速度は通常速度
         attack_cooltime = Max_attack_cooltime;
-        OKattack = true;
-        OkStrong = true;
-        Okattackmotion = true;
-        Okflyattack = true;
+
     }
 
     // Update is called once per frame
@@ -216,7 +198,7 @@ public class Player2PController_kumo : MonoBehaviour
                 goattack_2P = true;
                 //Debug.Log("true");
                 canattack = false;
-
+                anim.SetBool("attack", goattack_2P == true);
 
             }
         }
@@ -302,29 +284,14 @@ public class Player2PController_kumo : MonoBehaviour
             case TapInteraction:
                 // TapInteractionの場合は短押し
                 Debug.Log("短押しされたよ！");
-                if (OKattack == true)
-                {
-                    normal = true;
-                    StartCoroutine(AttackCoroutine());
-                    anim.SetBool("attack", Okattackmotion == true);
-                    StartCoroutine(Attackmotion());
-                    StartCoroutine(Attackcancel());
-                }
+                normal = true;
                 break;
 
             case HoldInteraction:
                 // HoldInteractionの場合は長押し
-                Debug.Log("2P長押しされたよ！");
+                Debug.Log("長押しされたよ！");
 
-                if (OKattack == true && OkStrong)
-                {
-                    strong = true;
-                    StartCoroutine(AttackCoroutine());
-                    StartCoroutine(StrongAttackCoroutine());
-                    anim.SetBool("attack", Okattackmotion == true);
-                    StartCoroutine(Attackmotion());
-                    StartCoroutine(Attackcancel());
-                }
+                strong = true;
 
                 break;
         }
@@ -391,13 +358,27 @@ public class Player2PController_kumo : MonoBehaviour
 
         //現在の左右の向きを維持したまま、サイズだけでかくする
         float directionX = Mathf.Sign(transform.localScale.x); // 現在の向き（1か-1）を取得
-        transform.localScale = new Vector3(0.7f * directionX, 0.7f, 0.7f);
+        transform.localScale = new Vector3(1.5f * directionX, 1.5f, 1.5f);
     }
 
 
-    
+    // 移動速度を更新する
+    public void SetMoveSpeed(float newSpeed)
+    {
+        speed = newSpeed;
+        UpdateCurrentSpeed();
+    }
 
-  
+    // 現在の状態に合わせて移動速度を更新する
+    private void UpdateCurrentSpeed()
+    {
+        float baseSpeed = isDashing ? dashSpeed : speed;
+
+        if (isGrabSlowed)
+        {
+            baseSpeed = Mathf.Max(0f, baseSpeed - grabSlowAmount);
+        }
+    }
 
     public WebAttack_3P webAttack;
 
@@ -419,7 +400,7 @@ public class Player2PController_kumo : MonoBehaviour
         PlayerController p1Script = this.gameObject.GetComponent<PlayerController>();
 
 
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && normal == true)
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && goattack_2P == true && normal == true)
         {
 
 
@@ -466,61 +447,6 @@ public class Player2PController_kumo : MonoBehaviour
         }
     }
 
-    //通常攻撃コルーチン実装
-    IEnumerator AttackCoroutine()
-    {
-        Debug.Log("攻撃不可");
-        OKattack = false;
-
-        yield return new WaitForSeconds(attack_time);
-
-        Debug.Log("攻撃可能");
-        OKattack = true;
-    }
-
-    //強攻撃コルーチン実装
-    IEnumerator StrongAttackCoroutine()
-    {
-        OkStrong = false;
-
-        yield return new WaitForSeconds(Strong_attack_time);
-
-        OkStrong = true;
-    }
-
-    //飛行攻撃コルーチン実装
-    IEnumerator FlyAttackCoroutine()
-    {
-        Okflyattack = false;
-
-        yield return new WaitForSeconds(fly_attack_time);
-
-        Okflyattack = true;
-    }
-
-    //攻撃モーションコルーチン実装
-    IEnumerator Attackmotion()
-    {
-        yield return new WaitForSeconds(attack_motion);
-
-        Okattackmotion = false;
-
-        yield return new WaitForSeconds(0.1f);
-
-        Okattackmotion = true;
-    }
-
-    //攻撃状態解除コルーチン実装
-    IEnumerator Attackcancel()
-    {
-        yield return new WaitForSeconds(0.5f);
-
-        goattack_2P = false;
-        strong = false;
-        normal = false;
-
-    }
-
     public void ApplyDiveHitKnockback(float directionX)
     {
         // すでに操作不能（スタン中）なら重複して食らわない
@@ -560,61 +486,4 @@ public class Player2PController_kumo : MonoBehaviour
         isStopped = false;
         Debug.Log("2P：スタンから復帰しました");
     }
-
-
-
-    // クモの糸による速度低下を受ける
-    public void ApplySlow(float slowRate, float duration)
-    {
-        if (slowCoroutine != null)
-        {
-            StopCoroutine(slowCoroutine);
-        }
-
-        slowMultiplier = Mathf.Clamp01(slowRate);
-        slowCoroutine = StartCoroutine(SlowRoutine(duration));
-    }
-
-    // 速度低下の継続処理
-    private IEnumerator SlowRoutine(float duration)
-    {
-        UpdateCurrentSpeed();
-
-        Debug.Log("2P：糸に当たって速度低下！");
-
-        yield return new WaitForSeconds(duration);
-
-        slowMultiplier = 1.0f;
-        UpdateCurrentSpeed();
-
-        slowCoroutine = null;
-
-        Debug.Log("2P：速度低下終了！");
-    }
-
-    // クモの糸による引き寄せ状態を変更
-    public void SetWebPulled(bool pulled)
-    {
-        isBeingWebPulled = pulled;
-
-        // 引き寄せ開始時にジャンプ入力をリセット
-        if (pulled)
-        {
-            goJump = false;
-        }
-    }//    // 現在の状態に合わせて移動速度を更新
-    private void UpdateCurrentSpeed()
-    {
-        float baseSpeed = isDashing ? dashSpeed : speed;
-
-        currentSpeed = baseSpeed * slowMultiplier;
-    }
-
- 
-
-   
-
-   
-
-
 }

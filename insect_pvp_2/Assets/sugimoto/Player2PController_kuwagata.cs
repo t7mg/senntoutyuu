@@ -35,15 +35,6 @@ public class Player2PController_kuwagata : MonoBehaviour
     public float stan_cooltime = 300.0f;
     public float current_stan_cooltime;
     public bool isThrown = false;
-    //コルーチン実装
-    public float attack_time = 2.0f;
-    public float Strong_attack_time = 10.0f;
-    public float attack_motion = 0.5f;
-    public float fly_attack_time = 2.0f;
-    public bool OKattack = false;
-    public bool OkStrong = false;
-    public bool Okattackmotion = false;
-    public bool Okflyattack = false;
 
     [Header("ダッシュ設定")]
     public float dashSpeed = 6.0f;             // ダッシュ時の移動速度
@@ -81,16 +72,12 @@ public class Player2PController_kuwagata : MonoBehaviour
     [SerializeField] private float diveKnockbackForceY = 8f;   // 上方向の吹き飛び力
     [SerializeField] private float diveStunDuration = 1.0f;    // 着地後の硬直時間
 
-    //クモの糸による速度低下
-    private Coroutine slowCoroutine;
-    private float slowMultiplier = 1.0f;
-
-    // クモの糸で引き寄せられているか
-    private bool isBeingWebPulled = false;
 
     [SerializeField] private InputAction _inputAction;
 
-
+    // クモの糸による速度低下
+    private Coroutine slowCoroutine;
+    private float slowMultiplier = 1.0f;
 
     //SE
     public AudioClip normal_SE;
@@ -115,10 +102,6 @@ public class Player2PController_kuwagata : MonoBehaviour
         attack_cooltime = Max_attack_cooltime;
         currentairN_cooltime = airN_cooltime;
         current_stan_cooltime = stan_cooltime;
-        OKattack = true;
-        OkStrong = true;
-        Okattackmotion = true;
-        Okflyattack = true;
     }
 
     // Update is called once per frame
@@ -196,21 +179,6 @@ public class Player2PController_kuwagata : MonoBehaviour
                                         0.0f,               //発射距離
                                         groundLayer);            //検出するレイヤー
 
-        // 落下攻撃中に着地した場合の検知
-        if (onGround && cannot_airN)
-        {
-            Debug.Log("ちゃくち");
-            anim.SetBool("fly", false);
-            anim.SetBool("attack", false);
-        }
-
-        if (cannot_airN == true)
-        {
-            normal = false;
-            anim.SetBool("attack", false);
-            anim.SetBool("fly", true);
-        }
-
         if (isStopped == true)
         {
             axisH = 0f;
@@ -276,7 +244,7 @@ public class Player2PController_kuwagata : MonoBehaviour
                 goattack_2P = true;
                 //Debug.Log("true");
                 canattack = false;
-
+                anim.SetBool("attack", goattack_2P == true);
 
             }
         }
@@ -291,7 +259,7 @@ public class Player2PController_kuwagata : MonoBehaviour
             canattack = false;
             goattack_2P = false;
         }
-        if (gofry == true && Input.GetKeyDown(KeyCode.DownArrow) && cannot_airN == false && Okflyattack == true)
+        if (gofry == true && Input.GetKeyDown(KeyCode.DownArrow) && cannot_airN == false)
         {
             aerial_attack = true;
             goattack_2P = true;
@@ -299,7 +267,7 @@ public class Player2PController_kuwagata : MonoBehaviour
         }
 
 
-        if (aerial_attack == true && Okflyattack == true)
+        if (aerial_attack == true)
         {
             gofry = false;
             this.transform.Translate(Vector3.down * Time.deltaTime * DashAttack);
@@ -317,12 +285,7 @@ public class Player2PController_kuwagata : MonoBehaviour
             anim.SetBool("fly", onGround == false);
         }
 
-        if (Okattackmotion == false)
-        {
-            anim.SetBool("attack", false);
-        }
-
-        if (gofry == true || !onGround)
+        if (goattack_2P == false)
         {
             anim.SetBool("attack", false);
         }
@@ -394,28 +357,13 @@ public class Player2PController_kuwagata : MonoBehaviour
             case TapInteraction:
                 // TapInteractionの場合は短押し
                 //Debug.Log("短押しされたよ！");
-                if (OKattack == true)
-                {
-                    normal = true;
-                    StartCoroutine(AttackCoroutine());
-                    anim.SetBool("attack", Okattackmotion == true);
-                    StartCoroutine(Attackmotion());
-                    StartCoroutine(Attackcancel());
-                }
+                normal = true;
                 break;
 
             case HoldInteraction:
                 // HoldInteractionの場合は長押し
                 //Debug.Log("長押しされたよ！");
-                if (OKattack == true && OkStrong)
-                {
-                    strong = true;
-                    StartCoroutine(AttackCoroutine());
-                    StartCoroutine(StrongAttackCoroutine());
-                    anim.SetBool("attack", Okattackmotion == true);
-                    StartCoroutine(Attackmotion());
-                    StartCoroutine(Attackcancel());
-                }
+                strong = true;
                 break;
         }
     }
@@ -567,65 +515,12 @@ public class Player2PController_kuwagata : MonoBehaviour
             p1Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
     }
 
-    //通常攻撃コルーチン実装
-    IEnumerator AttackCoroutine()
-    {
-        Debug.Log("攻撃不可");
-        OKattack = false;
 
-        yield return new WaitForSeconds(attack_time);
-
-        Debug.Log("攻撃可能");
-        OKattack = true;
-    }
-
-    //強攻撃コルーチン実装
-    IEnumerator StrongAttackCoroutine()
-    {
-        OkStrong = false;
-
-        yield return new WaitForSeconds(Strong_attack_time);
-
-        OkStrong = true;
-    }
-
-    //飛行攻撃コルーチン実装
-    IEnumerator FlyAttackCoroutine()
-    {
-        Okflyattack = false;
-
-        yield return new WaitForSeconds(fly_attack_time);
-
-        Okflyattack = true;
-    }
-
-    //攻撃モーションコルーチン実装
-    IEnumerator Attackmotion()
-    {
-        yield return new WaitForSeconds(attack_motion);
-
-        Okattackmotion = false;
-
-        yield return new WaitForSeconds(0.1f);
-
-        Okattackmotion = true;
-    }
-
-    //攻撃状態解除コルーチン実装
-    IEnumerator Attackcancel()
-    {
-        yield return new WaitForSeconds(0.5f);
-
-        goattack_2P = false;
-        strong = false;
-        normal = false;
-
-    }
     void growth()
     {
         hasGrown = true;
         float directionX = Mathf.Sign(transform.localScale.x);
-        transform.localScale = new Vector3(0.7f * directionX, 0.7f, 0.7f);
+        transform.localScale = new Vector3(1.2f * directionX, 1.2f, 1.2f);
     }
 
     public void ApplyDiveHitKnockback(float directionX)
@@ -689,35 +584,6 @@ public class Player2PController_kuwagata : MonoBehaviour
             gofry = false;
             Debug.Log("空中落下攻撃");
         }
-    }
-
-    // 速度低下の継続処理
-    private IEnumerator SlowRoutine(float duration)
-    {
-        UpdateCurrentSpeed();
-
-        Debug.Log("2P：糸に当たって速度低下！");
-
-        yield return new WaitForSeconds(duration);
-
-        slowMultiplier = 1.0f;
-        UpdateCurrentSpeed();
-
-        slowCoroutine = null;
-
-        Debug.Log("2P：速度低下終了！");
-    }
-
-    // クモの糸による速度低下を受ける
-    public void ApplySlow(float slowRate, float duration)
-    {
-        if (slowCoroutine != null)
-        {
-            StopCoroutine(slowCoroutine);
-        }
-
-        slowMultiplier = Mathf.Clamp01(slowRate);
-        slowCoroutine = StartCoroutine(SlowRoutine(duration));
     }
 
 

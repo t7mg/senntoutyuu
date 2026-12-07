@@ -1,7 +1,6 @@
-﻿using System.Collections; // コルーチンを使うために必要
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI; // 追加：UIを扱うために必要
-using UnityEngine.SceneManagement;
+using System.Collections; // コルーチンを使うために必要
 
 public class attack_2P : MonoBehaviour
 {
@@ -46,9 +45,8 @@ public class attack_2P : MonoBehaviour
 
         if (currentHP_2P <= 0)
         {
-            currentHP_2P = MAX_HP_2P;
             Destroy(gameObject);
-            GotoResult();
+            UnityEditor.EditorApplication.isPlaying = false;
         }
         
     }
@@ -64,9 +62,8 @@ public class attack_2P : MonoBehaviour
 
         if (currentHP_2P <= 0)
         {
-            currentHP_2P = MAX_HP_2P;
             Destroy(gameObject);
-            GotoResult();
+            UnityEditor.EditorApplication.isPlaying = false;
         }
     }
 
@@ -84,9 +81,8 @@ public class attack_2P : MonoBehaviour
 
         if (currentHP_2P <= 0)
         {
-            currentHP_2P = MAX_HP_2P;
             Destroy(gameObject);
-            GotoResult();
+            UnityEditor.EditorApplication.isPlaying = false;
         }
 
 
@@ -103,9 +99,8 @@ public class attack_2P : MonoBehaviour
 
         if (currentHP_2P <= 0)
         {
-            currentHP_2P = MAX_HP_2P;
             Destroy(gameObject);
-            GotoResult();
+            UnityEditor.EditorApplication.isPlaying = false;
         }
 
 
@@ -179,9 +174,8 @@ public class attack_2P : MonoBehaviour
             if (currentHP_2P <= 0)
             {
 
-                currentHP_2P = MAX_HP_2P;
                 Destroy(gameObject);
-                GotoResult();
+                UnityEditor.EditorApplication.isPlaying = false;
                 // 死亡した場合はこれ以上ダメージ処理をしないようにループを抜ける
                 break;
             }
@@ -198,10 +192,5 @@ public class attack_2P : MonoBehaviour
 
         _hpbarFill.fillAmount =
             Mathf.Clamp01(currentHP_2P / MAX_HP_2P);
-    }
-
-    public void GotoResult()
-    {
-        SceneManager.LoadScene("Result");
     }
 }

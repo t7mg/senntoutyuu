@@ -9,11 +9,4 @@ public class SceneChanger : MonoBehaviour
     {
         SceneManager.LoadScene("CharacterSelect");
     }
-
-    // ƒ^ƒCƒgƒ‹‰æ–Ê‚ÖˆÚ“®
-    public void GoToTitle()
-    {
-        SceneManager.LoadScene("Title");
-    }
-
 }
