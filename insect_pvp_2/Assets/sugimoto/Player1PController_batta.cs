@@ -297,13 +297,9 @@ public class Player1PController_batta : MonoBehaviour
 
             if (canattack == true)
             {
-
-
                 goattack_1P = true;
                 //Debug.Log("true");
                 canattack = false;
-
-
             }
         }
         else
@@ -552,7 +548,7 @@ public class Player1PController_batta : MonoBehaviour
     private void OnTriggerStay2D(Collider2D collision)
     {
 
-
+      
         if (isStopped && ((1 << collision.gameObject.layer) & groundLayer) != 0)
         {
             rbody.linearVelocity = new Vector2(0f, rbody.linearVelocity.y);
@@ -560,9 +556,9 @@ public class Player1PController_batta : MonoBehaviour
 
         Player2PController p2Script = collision.gameObject.GetComponent<Player2PController>();
 
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_2") && goattack_1P == true && normal == true && Stomp == false)
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_2") && normal == true && Stomp == false)
         {
-
+            Debug.Log("test");
             if (hasGrown == true)
             {
                 if (collision.TryGetComponent<attack_2P>(out var ToDamage))
@@ -584,7 +580,7 @@ public class Player1PController_batta : MonoBehaviour
                     //Debug.Log("ダメージ成功");
                     play_SE.PlayOneShot(normal_SE);
                     goattack_1P = false;
-
+                    
                     Debug.Log("通常攻撃ダメージ処理");
                 }
             }
@@ -704,7 +700,7 @@ public class Player1PController_batta : MonoBehaviour
     //攻撃状態解除コルーチン実装
     IEnumerator Attackcancel()
     {
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(1.0f);
 
         goattack_1P = false;
         strong = false;

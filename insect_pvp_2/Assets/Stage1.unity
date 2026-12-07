@@ -779,7 +779,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 112127006}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9874a0b4fbd126b4fb8aa4a875df8395, type: 3}
+  m_Script: {fileID: 11500000, guid: 8bd76e42a54cf714da2ca993d063ca38, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   countdownText: {fileID: 1489223047}
@@ -4654,6 +4654,7 @@ GameObject:
   - component: {fileID: 871849802}
   - component: {fileID: 871849808}
   - component: {fileID: 871849809}
+  - component: {fileID: 871849810}
   m_Layer: 10
   m_Name: batta - 1P
   m_TagString: 1P
@@ -4929,6 +4930,35 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &871849810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 871849801}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f87f04972f610d4f9136c4143f620b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _inputAction:
+    m_Name: Input
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: d829b3c8-0ab9-45ff-8d6e-38622d8c9783
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: ec108aef-ad8c-4fe7-b78f-f9fb8db24a76
+      m_Path: <Keyboard>/s
+      m_Interactions: Tap(pressPoint=1),Hold(pressPoint=1)
+      m_Processors: 
+      m_Groups: 
+      m_Action: Input
+      m_Flags: 0
+    m_Flags: 0
 --- !u!1 &875749982
 GameObject:
   m_ObjectHideFlags: 0
@@ -6055,16 +6085,23 @@ MonoBehaviour:
   m_GameObject: {fileID: 1140446197}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 37df887aae833f04e832577c0c935ca9, type: 3}
+  m_Script: {fileID: 11500000, guid: e94d18068af441d4baba8ffe269fd167, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   countdownScript: {fileID: 112127007}
-  characterA: {fileID: 98195138}
-  characterB: {fileID: 507386640}
-  notbattle1: {fileID: 871849801}
-  notbattle2: {fileID: 450947569}
-  notbattle3: {fileID: 386294912}
-  notbattle4: {fileID: 589729407}
+  allCharacters:
+  - {fileID: 507386640}
+  - {fileID: 386294912}
+  - {fileID: 871849801}
+  - {fileID: 98195138}
+  - {fileID: 450947569}
+  - {fileID: 589729407}
+  characterA: {fileID: 0}
+  characterB: {fileID: 0}
+  notbattle1: {fileID: 0}
+  notbattle2: {fileID: 0}
+  notbattle3: {fileID: 0}
+  notbattle4: {fileID: 0}
 --- !u!4 &1140446199
 Transform:
   m_ObjectHideFlags: 0
@@ -6415,16 +6452,23 @@ MonoBehaviour:
   m_GameObject: {fileID: 1417253668}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8bf109aac0360a24cab57e7d7ae9b721, type: 3}
+  m_Script: {fileID: 11500000, guid: aabfd10530b31514b83f17d8c97efac1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   countdownScript: {fileID: 112127007}
-  characterA: {fileID: 1790061394}
-  characterB: {fileID: 641054448}
-  notbattle1: {fileID: 1471173050}
-  notbattle2: {fileID: 1660295284}
-  notbattle3: {fileID: 245965288}
-  notbattle4: {fileID: 1070264020}
+  allCharacters:
+  - {fileID: 245965288}
+  - {fileID: 1471173050}
+  - {fileID: 641054448}
+  - {fileID: 1790061394}
+  - {fileID: 1660295284}
+  - {fileID: 1070264020}
+  characterA: {fileID: 0}
+  characterB: {fileID: 0}
+  notbattle1: {fileID: 0}
+  notbattle2: {fileID: 0}
+  notbattle3: {fileID: 0}
+  notbattle4: {fileID: 0}
 --- !u!1 &1471173050
 GameObject:
   m_ObjectHideFlags: 0
@@ -7193,7 +7237,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1523072683}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fd146281850e7b34bae0ade4f4266b3e, type: 3}
+  m_Script: {fileID: 11500000, guid: 498c002f75977544ebcec070e23596d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   countdownMinutes: 3

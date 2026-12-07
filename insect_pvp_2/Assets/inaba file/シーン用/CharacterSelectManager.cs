@@ -93,6 +93,18 @@ public class CharacterSelectManager : MonoBehaviour
         {
             if (Keyboard.current.spaceKey.wasPressedThisFrame)
             {
+                // 1Pの選択結果を保存
+                CharacterSelectData.player1Selections =
+                    new List<int>(player1Selections);
+
+                // 2Pの選択結果を保存
+                CharacterSelectData.player2Selections =
+                    new List<int>(player2Selections);
+
+                Debug.Log("1P選択：" + string.Join(",", player1Selections));
+                Debug.Log("2P選択：" + string.Join(",", player2Selections));
+
+                // 次のシーンへ移動
                 SceneManager.LoadScene(nextSceneName);
             }
         }

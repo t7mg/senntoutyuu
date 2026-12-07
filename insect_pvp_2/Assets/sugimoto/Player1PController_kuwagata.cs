@@ -524,6 +524,7 @@ public class Player1PController_kuwagata : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D collision)
     {
+        
         if (isStopped && ((1 << collision.gameObject.layer) & groundLayer) != 0)
         {
             rbody.linearVelocity = new Vector2(0f, rbody.linearVelocity.y);
@@ -533,7 +534,7 @@ public class Player1PController_kuwagata : MonoBehaviour
 
         if (collision.gameObject.layer == LayerMask.NameToLayer("Player_2") && goattack_1P == true)
         {
-
+            Debug.Log("test");
 
 
 

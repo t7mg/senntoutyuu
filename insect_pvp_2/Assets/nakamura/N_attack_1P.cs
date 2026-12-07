@@ -2,6 +2,7 @@
 using UnityEngine.UI;
 using System.Collections;
 using Unity.VisualScripting; // コルーチンを使うために必要
+using UnityEngine.SceneManagement;
 
 public class attack_1P : MonoBehaviour
 {
@@ -46,8 +47,10 @@ public class attack_1P : MonoBehaviour
 
         if (currentHP_1P <= 0)
         {
+            currentHP_1P = MAX_HP_1P;
             Destroy(gameObject);
-            UnityEditor.EditorApplication.isPlaying = false;
+            GotoResult();
+
         }
 
 
@@ -65,8 +68,10 @@ public class attack_1P : MonoBehaviour
 
         if (currentHP_1P <= 0)
         {
+            currentHP_1P = MAX_HP_1P;
             Destroy(gameObject);
-            UnityEditor.EditorApplication.isPlaying = false;
+            GotoResult();
+
         }
 
 
@@ -85,8 +90,9 @@ public class attack_1P : MonoBehaviour
 
         if (currentHP_1P <= 0)
         {
+            currentHP_1P = MAX_HP_1P;
             Destroy(gameObject);
-            UnityEditor.EditorApplication.isPlaying = false;
+            GotoResult();
         }
 
 
@@ -125,8 +131,9 @@ public class attack_1P : MonoBehaviour
 
         if (currentHP_1P <= 0)
         {
+            currentHP_1P = MAX_HP_1P;
             Destroy(gameObject);
-            UnityEditor.EditorApplication.isPlaying = false;
+            GotoResult();
         }
     }
 
@@ -183,9 +190,9 @@ public class attack_1P : MonoBehaviour
 
             if (currentHP_1P <= 0)
             {
-                
+                currentHP_1P = MAX_HP_1P;
                 Destroy(gameObject);
-                UnityEditor.EditorApplication.isPlaying = false;
+                GotoResult();
                 // 死亡した場合はこれ以上ダメージ処理をしないようにループを抜ける
                 break;
             }
@@ -210,6 +217,11 @@ public class attack_1P : MonoBehaviour
        _hpbarFill.fillAmount = (float)currentHP_1P / MAX_HP_1P;
           
 
+    }
+
+    public void GotoResult()
+    {
+        SceneManager.LoadScene("Result");
     }
 
 }
