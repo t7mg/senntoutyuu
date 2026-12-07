@@ -30,7 +30,18 @@ public class Player2PController : MonoBehaviour
     public float current_stan_cooltime;
     bool getStun = false;
     public bool canstan_2P = false;
+    public bool Stomp = false;
     public bool isThrown = false;
+
+    //コルーチン実装
+    public float attack_time = 2.0f;
+    public float Strong_attack_time = 10.0f;
+    public float attack_motion = 0.5f;
+    public float fly_attack_time = 2.0f;
+    public bool OKattack = false;
+    public bool OkStrong = false;
+    public bool Okattackmotion = false;
+    public bool Okflyattack = false;
 
     public GameObject getstan1P;
 
@@ -104,9 +115,11 @@ public class Player2PController : MonoBehaviour
         canattack = false;
         currentSpeed = speed; // 初期速度は通常速度
         attack_cooltime = Max_attack_cooltime;
-
-
         current_stan_cooltime = stan_cooltime;
+        OKattack = true;
+        OkStrong = true;
+        Okattackmotion = true;
+        Okflyattack = true;
 
     }
 
@@ -179,6 +192,21 @@ public class Player2PController : MonoBehaviour
             StartCoroutine(DiveLandRoutine());
         }
 
+        // 落下攻撃中に着地した場合の検知
+        if (isDiving && onGround)
+        {
+            Debug.Log("ちゃくち");
+            anim.SetBool("attack", false);
+            StartCoroutine(DiveLandRoutine());
+        }
+
+        if (isDiving == true)
+        {
+            normal = false;
+            anim.SetBool("attack", false);
+            anim.SetBool("fly", true);
+        }
+
         if (isStopped == true)
         {
             axisH = 0f;
@@ -242,14 +270,12 @@ public class Player2PController : MonoBehaviour
             canattack = true;
             attack_cooltime = Max_attack_cooltime;
 
-            if (canattack == true)
+            if (canattack == true && OKattack == true)
             {
-
-
                 goattack_2P = true;
                 //Debug.Log("true");
                 canattack = false;
-                anim.SetBool("attack", goattack_2P == true);
+
 
             }
         }
@@ -270,7 +296,7 @@ public class Player2PController : MonoBehaviour
             anim.SetBool("fly", onGround == false);
         }
 
-        if (goattack_2P == false)
+        if (Okattackmotion == false)
         {
             anim.SetBool("attack", false);
         }
@@ -373,13 +399,28 @@ public class Player2PController : MonoBehaviour
             case TapInteraction:
                 // TapInteractionの場合は短押し
                 //Debug.Log("短押しされたよ！");
-                normal = true;
+                if (OKattack == true)
+                {
+                    normal = true;
+                    StartCoroutine(AttackCoroutine());
+                    anim.SetBool("attack", Okattackmotion == true);
+                    StartCoroutine(Attackmotion());
+                    StartCoroutine(Attackcancel());
+                }
                 break;
 
             case HoldInteraction:
                 // HoldInteractionの場合は長押し
                 //Debug.Log("長押しされたよ！");
-                strong = true;
+                if (OKattack == true && OkStrong)
+                {
+                    strong = true;
+                    StartCoroutine(AttackCoroutine());
+                    StartCoroutine(StrongAttackCoroutine());
+                    anim.SetBool("attack", Okattackmotion == true);
+                    StartCoroutine(Attackmotion());
+                    StartCoroutine(Attackcancel());
+                }
                 break;
         }
     }
@@ -460,7 +501,7 @@ public class Player2PController : MonoBehaviour
 
         PlayerController p1Script = this.gameObject.GetComponent<PlayerController>();
 
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && goattack_2P == true && normal == true)
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && goattack_2P == true && normal == true && Stomp == false)
         {
 
 
@@ -489,19 +530,10 @@ public class Player2PController : MonoBehaviour
                 }
             }
         }
-        else
+
+
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && Stomp == false)
         {
-            goattack_2P = false;
-
-            //Debug.Log("敵が見つかりませんでした。");
-        }
-
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && strong == true)
-        {
-
-
-
-
 
             if (hasGrown == true)
             {
@@ -510,7 +542,7 @@ public class Player2PController : MonoBehaviour
                     ToDamage.ToStun_1P(true);
                     ToDamage.ToDamage_1P_strong(attack_powar);
                     //Debug.Log("ダメージ成功");
-
+                    play_SE.PlayOneShot(strong_SE);
                     goattack_2P = false;
                     strong = false;
                 }
@@ -526,7 +558,7 @@ public class Player2PController : MonoBehaviour
                     ToDamage.ToStun_1P(true);
                     ToDamage.ToDamage_1P_strong_baby(attack_powar);
                     //Debug.Log("ダメージ成功");
-                    // play_SE.PlayOneShot(strong_SE);
+                    play_SE.PlayOneShot(strong_SE);
                     goattack_2P = false;
                     strong = false;
                 }
@@ -539,8 +571,61 @@ public class Player2PController : MonoBehaviour
             if (p1Script != null)
                 p1Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
         }
+    }
 
+    //通常攻撃コルーチン実装
+    IEnumerator AttackCoroutine()
+    {
+        Debug.Log("攻撃不可");
+        OKattack = false;
 
+        yield return new WaitForSeconds(attack_time);
+
+        Debug.Log("攻撃可能");
+        OKattack = true;
+    }
+
+    //強攻撃コルーチン実装
+    IEnumerator StrongAttackCoroutine()
+    {
+        OkStrong = false;
+
+        yield return new WaitForSeconds(Strong_attack_time);
+
+        OkStrong = true;
+    }
+
+    //飛行攻撃コルーチン実装
+    IEnumerator FlyAttackCoroutine()
+    {
+        Okflyattack = false;
+
+        yield return new WaitForSeconds(fly_attack_time);
+
+        Okflyattack = true;
+    }
+
+    //攻撃モーションコルーチン実装
+    IEnumerator Attackmotion()
+    {
+        yield return new WaitForSeconds(attack_motion);
+
+        Okattackmotion = false;
+
+        yield return new WaitForSeconds(0.1f);
+
+        Okattackmotion = true;
+    }
+
+    //攻撃状態解除コルーチン実装
+    IEnumerator Attackcancel()
+    {
+        yield return new WaitForSeconds(0.5f);
+
+        goattack_2P = false;
+        strong = false;
+        normal = false;
+        Stomp = false;
     }
 
     void growth()
@@ -627,7 +712,17 @@ public class Player2PController : MonoBehaviour
                 p1Script.ApplyDiveHitKnockback(launchDirection);
 
                 // 踏みつけ成功時に2PのHPを減らす処理
-                Debug.Log("踏みつけ成功");
+                Stomp = true;
+                if (other.gameObject.TryGetComponent<attack_1P>(out var ToDamage))
+                {
+
+                    ToDamage.ToDamage_1P(attack_powar);
+                    Debug.Log("踏みつけ攻撃成功");
+                    play_SE.PlayOneShot(Stomp_SE);
+                    Stomp = false;
+
+                }
+
             }
             else if (p1Script_kama != null)
             {
@@ -638,7 +733,17 @@ public class Player2PController : MonoBehaviour
                 p1Script_kama.ApplyDiveHitKnockback(launchDirection);
 
                 // 踏みつけ成功時に2PのHPを減らす処理
-                Debug.Log("踏みつけ成功");
+                Stomp = true;
+                if (other.gameObject.TryGetComponent<attack_1P>(out var ToDamage))
+                {
+
+                    ToDamage.ToDamage_1P(attack_powar);
+                    Debug.Log("踏みつけ攻撃成功");
+                    play_SE.PlayOneShot(Stomp_SE);
+                    Stomp = false;
+
+                }
+
             }
             else if (p1Script_batta != null)
             {
@@ -649,7 +754,17 @@ public class Player2PController : MonoBehaviour
                 p1Script_batta.ApplyDiveHitKnockback(launchDirection);
 
                 // 踏みつけ成功時に2PのHPを減らす処理
-                Debug.Log("踏みつけ成功");
+                Stomp = true;
+                if (other.gameObject.TryGetComponent<attack_1P>(out var ToDamage))
+                {
+
+                    ToDamage.ToDamage_1P(attack_powar);
+                    Debug.Log("踏みつけ攻撃成功");
+                    play_SE.PlayOneShot(Stomp_SE);
+                    Stomp = false;
+
+                }
+
             }
             else if (p1Script_batta != null)
             {
@@ -660,7 +775,17 @@ public class Player2PController : MonoBehaviour
                 p1Script_batta.ApplyDiveHitKnockback(launchDirection);
 
                 // 踏みつけ成功時に2PのHPを減らす処理
-                Debug.Log("踏みつけ成功");
+                Stomp = true;
+                if (other.gameObject.TryGetComponent<attack_1P>(out var ToDamage))
+                {
+
+                    ToDamage.ToDamage_1P(attack_powar);
+                    Debug.Log("踏みつけ攻撃成功");
+                    play_SE.PlayOneShot(Stomp_SE);
+                    Stomp = false;
+
+                }
+
             }
             else if (p1Script_hati != null)
             {
@@ -671,7 +796,17 @@ public class Player2PController : MonoBehaviour
                 p1Script_hati.ApplyDiveHitKnockback(launchDirection);
 
                 // 踏みつけ成功時に2PのHPを減らす処理
-                Debug.Log("踏みつけ成功");
+                Stomp = true;
+                if (other.gameObject.TryGetComponent<attack_1P>(out var ToDamage))
+                {
+
+                    ToDamage.ToDamage_1P(attack_powar);
+                    Debug.Log("踏みつけ攻撃成功");
+                    play_SE.PlayOneShot(Stomp_SE);
+                    Stomp = false;
+
+                }
+
             }
             else if (p1Script_kumo != null)
             {
@@ -682,7 +817,17 @@ public class Player2PController : MonoBehaviour
                 p1Script_kumo.ApplyDiveHitKnockback(launchDirection);
 
                 // 踏みつけ成功時に2PのHPを減らす処理
-                Debug.Log("踏みつけ成功");
+                Stomp = true;
+                if (other.gameObject.TryGetComponent<attack_1P>(out var ToDamage))
+                {
+
+                    ToDamage.ToDamage_1P(attack_powar);
+                    Debug.Log("踏みつけ攻撃成功");
+                    play_SE.PlayOneShot(Stomp_SE);
+                    Stomp = false;
+
+                }
+
             }
             else if (p1Script_kuwa != null)
             {
@@ -693,7 +838,17 @@ public class Player2PController : MonoBehaviour
                 p1Script_kuwa.ApplyDiveHitKnockback(launchDirection);
 
                 // 踏みつけ成功時に2PのHPを減らす処理
-                Debug.Log("踏みつけ成功");
+                Stomp = true;
+                if (other.gameObject.TryGetComponent<attack_1P>(out var ToDamage))
+                {
+
+                    ToDamage.ToDamage_1P(attack_powar);
+                    Debug.Log("踏みつけ攻撃成功");
+                    play_SE.PlayOneShot(Stomp_SE);
+                    Stomp = false;
+
+                }
+
             }
 
             isDiving = false;
@@ -732,13 +887,14 @@ public class Player2PController : MonoBehaviour
             goattack_2P = true;
             Debug.Log("地上通常攻撃");
         }
-        else if (gofry == true)
+        else if (gofry == true && Okflyattack == true)
         {
             // 空中にいるときは、Wキーが押されていても無視して落下攻撃を発動
             isDiving = true;
             isStopped = true; // 落下中は通常の左右移動やジャンプを受け付けない
             gofry = false;
-            goJump = false;   // 空中でのジャンプ予約を強制クリアs
+            goJump = false;   // 空中でのジャンプ予約を強制クリア
+            StartCoroutine(FlyAttackCoroutine());
         }
     }
 

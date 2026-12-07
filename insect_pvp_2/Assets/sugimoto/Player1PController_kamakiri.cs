@@ -32,6 +32,15 @@ public class Player1PController_kamakiri : MonoBehaviour
     public float bind_cooltime = 300.0f;
     public float current_bind_cooltime;
     public bool isThrown = false;
+    //コルーチン実装
+    public float attack_time = 2.0f;
+    public float Strong_attack_time = 10.0f;
+    public float attack_motion = 0.5f;
+    public float Strong_attakspan = 1.0f;
+    public bool OKattack = false;
+    public bool OkStrong = false;
+    public bool Okattackmotion = false;
+    public bool OkStrongspan = false;
 
     [Header("ダッシュ、飛行設定")]
     public float dashSpeed = 6.0f;             // ダッシュ時の移動速度
@@ -85,7 +94,10 @@ public class Player1PController_kamakiri : MonoBehaviour
         currentSpeed = speed; // 初期速度は通常速度
         attack_cooltime = Max_attack_cooltime;
         current_stan_cooltime = stan_cooltime;
-
+        OKattack = true;
+        OkStrong = true;
+        Okattackmotion = true;
+        OkStrongspan = true;
     }
 
 
@@ -97,8 +109,7 @@ public class Player1PController_kamakiri : MonoBehaviour
             return;
         }
 
-        // --- 操作不能の時は以下の入力処理をすべてスキップ ---
-        if (isStopped) return;
+
 
         // タイマー処理
         if (!hasGrown)
@@ -109,6 +120,10 @@ public class Player1PController_kamakiri : MonoBehaviour
                 growth();
             }
         }
+
+
+
+
 
         if (attack_1P.canstun)
         {
@@ -130,7 +145,7 @@ public class Player1PController_kamakiri : MonoBehaviour
         {
             current_stan_cooltime--;
         }
-        if (current_stan_cooltime < 0)
+        if (current_stan_cooltime == 0)
         {
             isStopped = false;
 
@@ -141,7 +156,7 @@ public class Player1PController_kamakiri : MonoBehaviour
         {
             current_bind_cooltime--;
         }
-        if (current_bind_cooltime < 0)
+        if (current_bind_cooltime == 0)
         {
             bind = false;
 
@@ -156,6 +171,15 @@ public class Player1PController_kamakiri : MonoBehaviour
                                         Vector2.down,       //発射方向
                                         0.0f,               //発射距離
                                         groundLayer);       //検出するレイヤー
+
+        // 落下攻撃中に着地した場合の検知
+        if (onGround)
+        {
+            Debug.Log("ちゃくち");
+
+            anim.SetBool("fly", false);
+
+        }
 
         if (isStopped == true)
         {
@@ -174,22 +198,24 @@ public class Player1PController_kamakiri : MonoBehaviour
 
             HandleDashInput();
 
-
-            //A,Dの入力をチェックする
-            if (Input.GetKey(KeyCode.A))
+            if (bind == false)
             {
-                axisH = -1.0f;
-                anim.SetBool("Walk", axisH != 0.0f);
-            }
-            else if (Input.GetKey(KeyCode.D))
-            {
-                axisH = 1.0f;
-                anim.SetBool("Walk", axisH != 0.0f);
-            }
-            else
-            {
-                axisH = 0.0f;
-                anim.SetBool("Walk", false);
+                //A,Dの入力をチェックする
+                if (Input.GetKey(KeyCode.A))
+                {
+                    axisH = -1.0f;
+                    anim.SetBool("Walk", axisH != 0.0f);
+                }
+                else if (Input.GetKey(KeyCode.D))
+                {
+                    axisH = 1.0f;
+                    anim.SetBool("Walk", axisH != 0.0f);
+                }
+                else
+                {
+                    axisH = 0.0f;
+                    anim.SetBool("Walk", false);
+                }
             }
 
             Vector3 currentScale = transform.localScale;
@@ -226,7 +252,7 @@ public class Player1PController_kamakiri : MonoBehaviour
                 goattack_1P = true;
                 //Debug.Log("true");
                 canattack = false;
-                anim.SetBool("n_attack", goattack_1P == true);
+
 
             }
         }
@@ -247,7 +273,12 @@ public class Player1PController_kamakiri : MonoBehaviour
             anim.SetBool("fly", onGround == false);
         }
 
-        if (goattack_1P == false)
+        if (Okattackmotion == false)
+        {
+            anim.SetBool("n_attack", false);
+        }
+
+        if (!onGround)
         {
             anim.SetBool("n_attack", false);
         }
@@ -312,14 +343,29 @@ public class Player1PController_kamakiri : MonoBehaviour
             case TapInteraction:
                 // TapInteractionの場合は短押し
                 //Debug.Log("短押しされたよ！");
-                normal = true;
+                if (OKattack == true)
+                {
+                    normal = true;
+                    StartCoroutine(AttackCoroutine());
+                    anim.SetBool("n_attack", Okattackmotion == true);
+                    StartCoroutine(Attackmotion());
+                    StartCoroutine(Attackcancel());
+                }
 
                 break;
 
             case HoldInteraction:
                 // HoldInteractionの場合は長押し
                 //Debug.Log("長押しされたよ！");
-                strong = true;
+                if (OKattack == true && OkStrong)
+                {
+                    strong = true;
+                    StartCoroutine(AttackCoroutine());
+                    StartCoroutine(StrongAttackCoroutine());
+                    anim.SetBool("n_attack", Okattackmotion == true);
+                    StartCoroutine(Attackmotion());
+                    StartCoroutine(StrongAttackSpan());
+                }
 
                 break;
         }
@@ -466,6 +512,63 @@ public class Player1PController_kamakiri : MonoBehaviour
         }
 
     }
+
+    //通常攻撃コルーチン実装
+    IEnumerator AttackCoroutine()
+    {
+        Debug.Log("攻撃不可");
+        OKattack = false;
+
+        yield return new WaitForSeconds(attack_time);
+
+        Debug.Log("攻撃可能");
+        OKattack = true;
+    }
+
+    //強攻撃コルーチン実装
+    IEnumerator StrongAttackCoroutine()
+    {
+        OkStrong = false;
+
+        yield return new WaitForSeconds(Strong_attack_time);
+
+        OkStrong = true;
+    }
+
+    //強攻撃持続コルーチン実装
+    IEnumerator StrongAttackSpan()
+    {
+
+        yield return new WaitForSeconds(Strong_attakspan);
+
+        goattack_1P = false;
+
+        strong = false;
+    }
+
+    //攻撃モーションコルーチン実装
+    IEnumerator Attackmotion()
+    {
+        yield return new WaitForSeconds(attack_motion);
+
+        Okattackmotion = false;
+
+        yield return new WaitForSeconds(0.1f);
+
+        Okattackmotion = true;
+    }
+
+    //攻撃状態解除コルーチン実装
+    IEnumerator Attackcancel()
+    {
+        yield return new WaitForSeconds(0.5f);
+
+        goattack_1P = false;
+
+        normal = false;
+
+    }
+
     void growth()
     {
         hasGrown = true;

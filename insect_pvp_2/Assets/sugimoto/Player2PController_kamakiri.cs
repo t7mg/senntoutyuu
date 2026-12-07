@@ -32,6 +32,13 @@ public class Player2PController_kamakiri : MonoBehaviour
     public float bind_cooltime = 300.0f;
     public float current_bind_cooltime;
     public bool isThrown = false;
+    //コルーチン実装
+    public float attack_time = 2.0f;
+    public float Strong_attack_time = 10.0f;
+    public float attack_motion = 0.5f;
+    public bool OKattack = false;
+    public bool OkStrong = false;
+    public bool Okattackmotion = false;
 
     [Header("ダッシュ設定")]
     public float dashSpeed = 6.0f;             // ダッシュ時の移動速度
@@ -87,6 +94,9 @@ public class Player2PController_kamakiri : MonoBehaviour
         attack_cooltime = Max_attack_cooltime;
 
         current_stan_cooltime = stan_cooltime;
+        OKattack = true;
+        OkStrong = true;
+        Okattackmotion = true;
 
     }
 
@@ -99,8 +109,7 @@ public class Player2PController_kamakiri : MonoBehaviour
             return;
         }
 
-        // --- 操作不能の時は以下の入力処理をすべてスキップ ---
-        if (isStopped) return;
+
 
         // タイマー処理
         if (!hasGrown)
@@ -132,7 +141,7 @@ public class Player2PController_kamakiri : MonoBehaviour
         {
             current_stan_cooltime--;
         }
-        if (current_stan_cooltime < 0)
+        if (current_stan_cooltime == 0)
         {
             isStopped = false;
 
@@ -143,7 +152,7 @@ public class Player2PController_kamakiri : MonoBehaviour
         {
             current_bind_cooltime--;
         }
-        if (current_bind_cooltime < 0)
+        if (current_bind_cooltime == 0)
         {
             bind = false;
 
@@ -156,6 +165,15 @@ public class Player2PController_kamakiri : MonoBehaviour
                                         Vector2.down,       //発射方向
                                         0.0f,               //発射距離
                                         groundLayer);            //検出するレイヤー
+
+        // 落下攻撃中に着地した場合の検知
+        if (onGround)
+        {
+            Debug.Log("ちゃくち");
+
+            anim.SetBool("fly", false);
+
+        }
 
         if (isStopped == true)
         {
@@ -240,16 +258,20 @@ public class Player2PController_kamakiri : MonoBehaviour
             goattack_2P = false;
         }
 
-        if (goattack_2P == false)
-        {
-            anim.SetBool("n_attack", false);
-        }
-
         if (onGround == false)
         {
             anim.SetBool("fly", onGround == false);
         }
 
+        if (Okattackmotion == false)
+        {
+            anim.SetBool("n_attack", false);
+        }
+
+        if (!onGround)
+        {
+            anim.SetBool("n_attack", false);
+        }
 
     }
 
@@ -309,13 +331,28 @@ public class Player2PController_kamakiri : MonoBehaviour
             case TapInteraction:
                 // TapInteractionの場合は短押し
                 //Debug.Log("短押しされたよ！");
-                normal = true;
+                if (OKattack == true)
+                {
+                    normal = true;
+                    StartCoroutine(AttackCoroutine());
+                    anim.SetBool("n_attack", Okattackmotion == true);
+                    StartCoroutine(Attackmotion());
+                    StartCoroutine(Attackcancel());
+                }
                 break;
 
             case HoldInteraction:
                 // HoldInteractionの場合は長押し
                 //Debug.Log("長押しされたよ！");
-                strong = true;
+                if (OKattack == true && OkStrong)
+                {
+                    strong = true;
+                    StartCoroutine(AttackCoroutine());
+                    StartCoroutine(StrongAttackCoroutine());
+                    anim.SetBool("n_attack", Okattackmotion == true);
+                    StartCoroutine(Attackmotion());
+                    StartCoroutine(Attackcancel());
+                }
                 break;
         }
     }
@@ -370,6 +407,8 @@ public class Player2PController_kamakiri : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D collision)
     {
+        Debug.Log("iiiii");
+
         if (isStopped && ((1 << collision.gameObject.layer) & groundLayer) != 0)
         {
             rbody.linearVelocity = new Vector2(0f, rbody.linearVelocity.y);
@@ -453,6 +492,54 @@ public class Player2PController_kamakiri : MonoBehaviour
         }
 
     }
+
+    //通常攻撃コルーチン実装
+    IEnumerator AttackCoroutine()
+    {
+        Debug.Log("攻撃不可");
+        OKattack = false;
+
+        yield return new WaitForSeconds(attack_time);
+
+        Debug.Log("攻撃可能");
+        OKattack = true;
+    }
+
+    //強攻撃コルーチン実装
+    IEnumerator StrongAttackCoroutine()
+    {
+        OkStrong = false;
+
+        yield return new WaitForSeconds(Strong_attack_time);
+
+        OkStrong = true;
+    }
+
+
+
+    //攻撃モーションコルーチン実装
+    IEnumerator Attackmotion()
+    {
+        yield return new WaitForSeconds(attack_motion);
+
+        Okattackmotion = false;
+
+        yield return new WaitForSeconds(0.1f);
+
+        Okattackmotion = true;
+    }
+
+    //攻撃状態解除コルーチン実装
+    IEnumerator Attackcancel()
+    {
+        yield return new WaitForSeconds(0.5f);
+
+        goattack_2P = false;
+        strong = false;
+        normal = false;
+
+    }
+
     void growth()
     {
         hasGrown = true;

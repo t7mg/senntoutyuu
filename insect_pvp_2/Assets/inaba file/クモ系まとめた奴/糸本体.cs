@@ -32,7 +32,7 @@ public class WebProjectile_3P : MonoBehaviour
     void Update()
     {
         transform.Translate(
-            moveDirection * moveSpeed * Time.deltaTime
+            moveDirection * -moveSpeed * Time.deltaTime
         );
     }
 
@@ -43,24 +43,24 @@ public class WebProjectile_3P : MonoBehaviour
             Debug.Log("敵に糸が当たった！");
 
             // 1Pに当たったか確認
-            PlayerController p1 =
-                other.GetComponentInParent<PlayerController>();
+            Player1PController_kumo p1_kumo =
+                other.GetComponentInParent<Player1PController_kumo>();
 
-           /* if (p1 != null)
+            if (p1_kumo != null)
             {
-                p1.ApplySlow(slowRate, slowDuration);
+                p1_kumo.ApplySlow(slowRate, slowDuration);
             }
             else
             {
                 // 2Pに当たったか確認
-                PlayerController_2P p2 =
-                    other.GetComponentInParent<PlayerController_2P>();
+                Player2PController_kumo p2 =
+                    other.GetComponentInParent<Player2PController_kumo>();
 
                 if (p2 != null)
                 {
                     p2.ApplySlow(slowRate, slowDuration);
                 }
-            }*/
+            }
 
             Destroy(gameObject);
         }

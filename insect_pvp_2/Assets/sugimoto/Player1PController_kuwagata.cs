@@ -35,7 +35,15 @@ public class Player1PController_kuwagata : MonoBehaviour
     public float stan_cooltime = 300.0f;
     public float current_stan_cooltime;
     public bool isThrown = false;
-
+    //コルーチン実装
+    public float attack_time = 2.0f;
+    public float Strong_attack_time = 10.0f;
+    public float attack_motion = 0.5f;
+    public float fly_attack_time = 2.0f;
+    public bool OKattack = false;
+    public bool OkStrong = false;
+    public bool Okattackmotion = false;
+    public bool Okflyattack = false;
     public GameObject getstan2P;
 
     [Header("ダッシュ、飛行設定")]
@@ -109,6 +117,10 @@ public class Player1PController_kuwagata : MonoBehaviour
         currentairN_cooltime = airN_cooltime;
         getstan = GameObject.Find("kabutomusi - 2P");
         current_stan_cooltime = stan_cooltime;
+        OKattack = true;
+        OkStrong = true;
+        Okattackmotion = true;
+        Okflyattack = true;
     }
 
 
@@ -187,9 +199,25 @@ public class Player1PController_kuwagata : MonoBehaviour
                                         0.0f,               //発射距離
                                         groundLayer);       //検出するレイヤー
 
+        // 落下攻撃中に着地した場合の検知
+        if (onGround && cannot_airN)
+        {
+            Debug.Log("ちゃくち");
+            anim.SetBool("fly", false);
+            anim.SetBool("attack", false);
+        }
+
+        if (cannot_airN == true)
+        {
+            normal = false;
+            anim.SetBool("attack", false);
+            anim.SetBool("fly", true);
+        }
+
+
         if (isStopped == true)
         {
-            anim.SetBool("fly", goJump == true);
+
             axisH = 0f;
             return;
         }
@@ -258,7 +286,7 @@ public class Player1PController_kuwagata : MonoBehaviour
                 goattack_1P = true;
                 //Debug.Log("true");
                 canattack = false;
-                anim.SetBool("attack", goattack_1P == true);
+
 
             }
         }
@@ -274,7 +302,7 @@ public class Player1PController_kuwagata : MonoBehaviour
             goattack_1P = false;
         }
 
-        if (gofry == true && Input.GetKeyDown(KeyCode.S) && cannot_airN == false)
+        if (gofry == true && Input.GetKeyDown(KeyCode.S) && cannot_airN == false && Okflyattack == true)
         {
             aerial_attack = true;
             goattack_1P = true;
@@ -282,7 +310,7 @@ public class Player1PController_kuwagata : MonoBehaviour
         }
 
 
-        if (aerial_attack == true)
+        if (aerial_attack == true && Okflyattack == true)
         {
             gofry = false;
             this.transform.Translate(Vector3.down * Time.deltaTime * DashAttack);
@@ -301,7 +329,12 @@ public class Player1PController_kuwagata : MonoBehaviour
             anim.SetBool("fly", onGround == false);
         }
 
-        if (goattack_1P == false)
+        if (Okattackmotion == false)
+        {
+            anim.SetBool("attack", false);
+        }
+
+        if (gofry == true || !onGround)
         {
             anim.SetBool("attack", false);
         }
@@ -351,9 +384,11 @@ public class Player1PController_kuwagata : MonoBehaviour
             goJump = false;                                 //ジャンプフラグを下す 
 
         }
-
-
     }
+
+
+
+
 
     //長押し、短押し設定
     private void OnEnable()
@@ -383,14 +418,29 @@ public class Player1PController_kuwagata : MonoBehaviour
             case TapInteraction:
                 // TapInteractionの場合は短押し
                 //Debug.Log("短押しされたよ！");
-                normal = true;
+                if (OKattack == true)
+                {
+                    normal = true;
+                    StartCoroutine(AttackCoroutine());
+                    anim.SetBool("attack", Okattackmotion == true);
+                    StartCoroutine(Attackmotion());
+                    StartCoroutine(Attackcancel());
+                }
                 break;
 
             case HoldInteraction:
                 // HoldInteractionの場合は長押し
                 //Debug.Log("長押しされたよ！");
 
-                strong = true;
+                if (OKattack == true && OkStrong)
+                {
+                    strong = true;
+                    StartCoroutine(AttackCoroutine());
+                    StartCoroutine(StrongAttackCoroutine());
+                    anim.SetBool("attack", Okattackmotion == true);
+                    StartCoroutine(Attackmotion());
+                    StartCoroutine(Attackcancel());
+                }
 
                 break;
         }
@@ -550,6 +600,61 @@ public class Player1PController_kuwagata : MonoBehaviour
 
         //if (p2Script != null)
         //    p2Script.ApplyKnockback(knockbackDirection, knockbackForce, knockbackUpForce, knockbackDuration, landStunDuration, invincibleDuration);
+
+    }
+
+    //通常攻撃コルーチン実装
+    IEnumerator AttackCoroutine()
+    {
+        Debug.Log("攻撃不可");
+        OKattack = false;
+
+        yield return new WaitForSeconds(attack_time);
+
+        Debug.Log("攻撃可能");
+        OKattack = true;
+    }
+
+    //強攻撃コルーチン実装
+    IEnumerator StrongAttackCoroutine()
+    {
+        OkStrong = false;
+
+        yield return new WaitForSeconds(Strong_attack_time);
+
+        OkStrong = true;
+    }
+
+    //飛行攻撃コルーチン実装
+    IEnumerator FlyAttackCoroutine()
+    {
+        Okflyattack = false;
+
+        yield return new WaitForSeconds(fly_attack_time);
+
+        Okflyattack = true;
+    }
+
+    //攻撃モーションコルーチン実装
+    IEnumerator Attackmotion()
+    {
+        yield return new WaitForSeconds(attack_motion);
+
+        Okattackmotion = false;
+
+        yield return new WaitForSeconds(0.1f);
+
+        Okattackmotion = true;
+    }
+
+    //攻撃状態解除コルーチン実装
+    IEnumerator Attackcancel()
+    {
+        yield return new WaitForSeconds(0.5f);
+
+        goattack_1P = false;
+        strong = false;
+        normal = false;
 
     }
 
