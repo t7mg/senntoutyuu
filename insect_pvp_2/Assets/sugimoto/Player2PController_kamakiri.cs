@@ -544,7 +544,7 @@ public class Player2PController_kamakiri : MonoBehaviour
     {
         hasGrown = true;
         float directionX = Mathf.Sign(transform.localScale.x);
-        transform.localScale = new Vector3(1.2f * directionX, 1.2f, 1.2f);
+        transform.localScale = new Vector3(0.7f * directionX, 0.7f, 0.7f);
     }
 
     public void ApplyDiveHitKnockback(float directionX)

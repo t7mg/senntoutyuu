@@ -391,7 +391,7 @@ public class Player2PController_kumo : MonoBehaviour
 
         //現在の左右の向きを維持したまま、サイズだけでかくする
         float directionX = Mathf.Sign(transform.localScale.x); // 現在の向き（1か-1）を取得
-        transform.localScale = new Vector3(1.5f * directionX, 1.5f, 1.5f);
+        transform.localScale = new Vector3(0.7f * directionX, 0.7f, 0.7f);
     }
 
 
@@ -419,7 +419,7 @@ public class Player2PController_kumo : MonoBehaviour
         PlayerController p1Script = this.gameObject.GetComponent<PlayerController>();
 
 
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && goattack_2P == true && normal == true)
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Player_1") && normal == true)
         {
 
 

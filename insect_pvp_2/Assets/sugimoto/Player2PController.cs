@@ -632,7 +632,7 @@ public class Player2PController : MonoBehaviour
     {
         hasGrown = true;
         float directionX = Mathf.Sign(transform.localScale.x);
-        transform.localScale = new Vector3(1.2f * directionX, 1.2f, 1.2f);
+        transform.localScale = new Vector3(0.7f * directionX, 0.7f, 0.7f);
     }
 
     // 2Pから呼び出されるノックバックの受付メソッド

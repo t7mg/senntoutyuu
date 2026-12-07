@@ -695,7 +695,7 @@ public class Player1PController_hati : MonoBehaviour
     {
         hasGrown = true;
         float directionX = Mathf.Sign(transform.localScale.x);
-        transform.localScale = new Vector3(1.2f * directionX, 1.5f, 1.5f);
+        transform.localScale = new Vector3(0.7f * directionX, 0.7f, 0.7f);
     }
 
     public void ApplyDiveHitKnockback(float directionX)
